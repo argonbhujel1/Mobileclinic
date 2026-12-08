@@ -8,9 +8,10 @@ const SHEET_HEADERS = {
   Models: ["Model_ID", "Brand_ID", "Model_Name", "Active"],
   Phones: ["Phone_ID", "Brand_ID", "Model_ID", "Title", "Price_NPR", "Storage", "RAM", "Condition", "Image_URL", "In_Stock", "Active"],
   Problems: ["Problem_ID", "Model_ID", "Problem_Name", "Solution_Description", "Estimated_Time", "Min_Charge_NPR", "Max_Charge_NPR", "Active"],
-  Enquiries: ["Timestamp", "Name", "Phone", "Enquiry_Type", "Message", "Source"]
+  Enquiries: ["Timestamp", "Name", "Phone", "Enquiry_Type", "Message", "Source"],
+  Team: ["Team_ID", "Name", "Role", "Photo_URL", "Bio", "Display_Order", "Active"]
 };
-const CATALOG_TABS = ["Brands", "Models", "Phones", "Problems"];
+const CATALOG_TABS = ["Brands", "Models", "Phones", "Problems", "Team"];
 const SPREADSHEET_ID = "1DEWQ8MJW4BuJ19cywn54gWsOhMveri_tBRB-8VfPLY0";
 
 function doGet(e) {
