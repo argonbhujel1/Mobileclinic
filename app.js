@@ -1,5 +1,6 @@
 /* Google Sheets powered catalogue. Publish the spreadsheet to the web, then set SHEET_ID. */
-const SHEET_ID = "";
+const SHEET_ID = "1DEWQ8MJW4BuJ19cywn54gWsOhMveri_tBRB-8VfPLY0";
+const SHEET_WRITE_URL = "";
 const CONTACT_EMAIL = "Bishal2014nir@gmail.com";
 const WHATSAPP_NUMBER = "9779819378583";
 let phones=[],brands=[],models=[],problems=[],activeBrand="all";
