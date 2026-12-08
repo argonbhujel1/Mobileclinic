@@ -11,9 +11,10 @@ const SHEET_HEADERS = {
   Enquiries: ["Timestamp", "Name", "Phone", "Enquiry_Type", "Message", "Source"]
 };
 const CATALOG_TABS = ["Brands", "Models", "Phones", "Problems"];
+const SPREADSHEET_ID = "1DEWQ8MJW4BuJ19cywn54gWsOhMveri_tBRB-8VfPLY0";
 
 function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const action = e && e.parameter && e.parameter.action;
   if (action === "health") return json_({ ok: true, spreadsheet: ss.getName() });
   if (action === "setup") {
@@ -35,8 +36,15 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     setupTab_(ss, "Enquiries");
     const sh = ss.getSheetByName("Enquiries");
-    sh.appendRow([new Date(), safe_(payload.name), safe_(payload.phone), safe_(payload.type), safe_(payload.message), "Website"]);
-    return json_({ ok: true, savedTo: "Enquiries" });
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      sh.appendRow([new Date(), safe_(payload.name), safe_(payload.phone), safe_(payload.type), safe_(payload.message), "Website"]);
+      SpreadsheetApp.flush();
+    } finally {
+      lock.releaseLock();
+    }
+    return json_({ ok: true, savedTo: "Enquiries", spreadsheet: ss.getName(), row: sh.getLastRow() });
   } catch (err) {
     console.error("Mobile Clinic Sheets POST failed:", err);
     return json_({ ok: false, error: String(err && err.message ? err.message : err) });
