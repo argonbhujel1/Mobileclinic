@@ -33,7 +33,7 @@ function doPost(e) {
   try {
     const payload = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     if (payload.action !== "enquiry") return json_({ ok: false, error: "Unsupported action" });
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     setupTab_(ss, "Enquiries");
     const sh = ss.getSheetByName("Enquiries");
     const lock = LockService.getScriptLock();
