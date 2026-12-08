@@ -1,4 +1,4 @@
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxI5ohh65arOtxcXlB9qyrNpq1r5RBl5dxODqsM8QnsSjJgtnoeRytsFodJKEHE7sp9WQ/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKwiFFSNiRuaZYu4Mv0TgcsUaSwYQ4TD9ABfDzWbaPjG-N8xo-cHzX_Ec3fSAGgoJy3w/exec";
 
 async function readJsonResponse(response, label) {
   const raw = await response.text();
