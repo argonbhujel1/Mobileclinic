@@ -1,6 +1,6 @@
 /* Google Sheets powered catalogue. Publish the spreadsheet to the web, then set SHEET_ID. */
 const SHEET_ID = "1DEWQ8MJW4BuJ19cywn54gWsOhMveri_tBRB-8VfPLY0";
-const SHEET_WRITE_URL = "https://script.google.com/macros/s/AKfycbxI5ohh65arOtxcXlB9qyrNpq1r5RBl5dxODqsM8QnsSjJgtnoeRytsFodJKEHE7sp9WQ/exec";
+const SHEET_WRITE_URL = "https://script.google.com/macros/s/AKfycbwKwiFFSNiRuaZYu4Mv0TgcsUaSwYQ4TD9ABfDzWbaPjG-N8xo-cHzX_Ec3fSAGgoJy3w/exec";
 const CONTACT_EMAIL = "Bishal2014nir@gmail.com";
 const WHATSAPP_NUMBER = "9779819378583";
 let phones=[],brands=[],models=[],problems=[];
