@@ -62,6 +62,14 @@ async function readSheet(tab){const response=await fetch("/api/sheets?tab="+enco
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function setOptions(select,rows,valueKey,labelKey,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>'+rows.map(r=>'<option value="'+escapeHTML(clean(r[valueKey]))+'">'+escapeHTML(clean(r[labelKey]))+'</option>').join("");select.disabled=rows.length===0}
 function renderBrands(){const active=brands.filter(b=>truthy(b.Active));const options=active.map(b=>'<option value="'+escapeHTML(clean(b.Brand_ID))+'">'+escapeHTML(clean(b.Brand_Name))+'</option>').join("");$("phoneBrand").innerHTML='<option value="">Select brand</option>'+options;$("serviceBrand").innerHTML='<option value="">Select brand</option>'+options;$("phoneBrand").disabled=active.length===0;$("serviceBrand").disabled=active.length===0;resetSelect($("phoneModel"),"Select model")}
+const PHONE_IMAGE_SET=[
+  "https://images.unsplash.com/photo-1511709268805-4e5f4b2c3f5a?auto=format&fit=crop&w=900&q=85",
+  "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=900&q=85",
+  "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=900&q=85",
+  "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?auto=format&fit=crop&w=900&q=85",
+  "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=900&q=85"
+];
+function phoneImageFor(key){const value=norm(key);let hash=0;for(let i=0;i<value.length;i++)hash=(hash*31+value.charCodeAt(i))>>>0;return PHONE_IMAGE_SET[hash%PHONE_IMAGE_SET.length]}
 function renderPhones(){
   const modelId=clean($("phoneModel").value);
   if(!modelId){$("phoneGrid").innerHTML='<div class="empty-catalog">Select a brand, then choose your phone model to view details.</div>';return}
@@ -78,13 +86,14 @@ function renderPhones(){
   });
   if(!matches.length){
     const message="Hi Mobile Clinic, please confirm availability, price and condition for "+brandName+" "+modelName+".";
-    $("phoneGrid").innerHTML='<article class="product-card model-enquiry-card"><div class="product-image model-placeholder"><span class="model-device">▯</span><span class="stock-tag">CHECK AVAILABILITY</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(brandName)+'</div><h3>'+escapeHTML(modelName)+'</h3><div class="product-meta">Price and stock confirmed by our team</div><div class="product-price">Contact for price</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noreferrer">CHECK PRICE & STOCK ↗</a></div></article>';
+    const image=phoneImageFor(brandName+" "+modelName);
+    $("phoneGrid").innerHTML='<article class="product-card model-enquiry-card"><div class="product-image"><img src="'+image+'" alt="'+escapeHTML(brandName+" "+modelName+" phone")+'" loading="lazy" onerror="this.style.display=\'none\'"><span class="stock-tag">CHECK AVAILABILITY</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(brandName)+'</div><h3>'+escapeHTML(modelName)+'</h3><div class="product-meta">Illustrative device image · Stock confirmed by our team</div><div class="product-price">Contact for price</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noreferrer">CHECK PRICE & STOCK ↗</a></div></article>';
     return;
   }
   $("phoneGrid").innerHTML=matches.map(p=>{
-    const productBrand=brands.find(b=>norm(b.Brand_ID)===norm(p.Brand_ID)),image=clean(p.Image_URL),available=truthy(p.In_Stock);
-    const title=p.Phone_Name||p.PhoneName||p.Title||p.Model_Name||p.ModelName||modelName;
-    return '<article class="product-card"><div class="product-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(title)+'" loading="lazy">':'<span class="product-placeholder">▣</span>')+'<span class="stock-tag">'+(available?"AVAILABLE":"CHECK AVAILABILITY")+'</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(productBrand?.Brand_Name||p.Brand_Name||p.Brand_ID||brandName)+'</div><h3>'+escapeHTML(title)+'</h3><div class="product-meta">'+escapeHTML([p.Storage,p.RAM,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+money(p.Price_NPR)+'</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, I am interested in "+title+". Please confirm availability.")+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE ↗</a></div></article>';
+    const productBrand=brands.find(b=>norm(b.Brand_ID)===norm(p.Brand_ID)),title=p.Phone_Name||p.PhoneName||p.Title||p.Model_Name||p.ModelName||modelName;
+    const image=clean(p.Image_URL)||phoneImageFor((productBrand?.Brand_Name||brandName)+" "+title),available=truthy(p.In_Stock);
+    return '<article class="product-card"><div class="product-image"><img src="'+escapeHTML(image)+'" alt="'+escapeHTML(title)+'" loading="lazy" onerror="this.style.display=\'none\'"><span class="stock-tag">'+(available?"AVAILABLE":"CHECK AVAILABILITY")+'</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(productBrand?.Brand_Name||p.Brand_Name||p.Brand_ID||brandName)+'</div><h3>'+escapeHTML(title)+'</h3><div class="product-meta">'+escapeHTML([p.Storage,p.RAM,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+money(p.Price_NPR)+'</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, I am interested in "+title+". Please confirm availability.")+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE ↗</a></div></article>';
   }).join("");
 }
 function resetSelect(select,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>';select.disabled=true}
