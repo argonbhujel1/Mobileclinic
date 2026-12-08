@@ -70,7 +70,7 @@ function renderPhones(){
     if(!isActive(p.Active))return false;
     const ids=[p.Model_ID,p.Model_Id,p.ModelID,p.Phone_Model_ID].map(norm);
     const names=[p.Phone_Name,p.Model_Name,p.Title,p.Phone_Model,p.Model].map(norm);
-    return ids.includes(norm(modelId))||names.includes(norm(modelName));
+    const target=norm(modelName);\n    return ids.includes(norm(modelId))||names.some(name=>name&&(name===target||name.endsWith(target)||target.endsWith(name)));
   });
   if(!matches.length){
     $("phoneGrid").innerHTML='<div class="empty-catalog phone-empty-detail"><b>'+escapeHTML(modelName||"Selected phone")+'</b><span>No matching product row was found in the Phones sheet. Add the exact model name in the Phone_Name or Title column, or use its Model_ID.</span><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, please tell me the availability and price of "+(modelName||"this phone"))+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE ↗</a></div>';
