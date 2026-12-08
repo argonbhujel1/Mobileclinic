@@ -3,6 +3,53 @@ const SHEET_ID = "";
 const CONTACT_EMAIL = "Bishal2014nir@gmail.com";
 const WHATSAPP_NUMBER = "9779819378583";
 let phones=[],brands=[],models=[],problems=[],activeBrand="all";
+
+// Starter model and repair directory. Shop stock and exact quotes must be confirmed with Mobile Clinic.
+const STARTER_BRANDS = [
+  ["apple","Apple"],["samsung","Samsung"],["redmi","Xiaomi / Redmi"],["poco","POCO"],["oppo","OPPO"],["vivo","vivo"],["realme","realme"],["oneplus","OnePlus"],["google","Google Pixel"],["tecno","TECNO"],["infinix","Infinix"],["motorola","Motorola"],["nokia","Nokia"]
+];
+const STARTER_MODELS = {
+  apple:["iPhone 16 Pro Max","iPhone 16 Pro","iPhone 16","iPhone 15 Pro Max","iPhone 15 Pro","iPhone 15","iPhone 14 Pro Max","iPhone 14 Pro","iPhone 14","iPhone 13 Pro Max","iPhone 13 Pro","iPhone 13","iPhone 12","iPhone 11","iPhone XR","iPhone XS Max","iPhone X","iPhone 8 Plus"],
+  samsung:["Galaxy S25 Ultra","Galaxy S24 Ultra","Galaxy S23 Ultra","Galaxy S22 Ultra","Galaxy S21 FE","Galaxy A56","Galaxy A55","Galaxy A54","Galaxy A35","Galaxy A25","Galaxy A15","Galaxy A14","Galaxy A05s","Galaxy A04s","Galaxy A20s","Galaxy M35","Galaxy M14","Galaxy Z Flip"],
+  redmi:["Xiaomi 14","Xiaomi 13T Pro","Redmi Note 14 Pro+","Redmi Note 14 Pro","Redmi Note 13 Pro+","Redmi Note 13 Pro","Redmi Note 13","Redmi Note 12","Redmi 13C","Redmi 12","Redmi 10","Redmi 9A","Redmi A3"],
+  poco:["POCO F6","POCO X6 Pro","POCO X6","POCO M6 Pro","POCO M5","POCO C65"],
+  oppo:["Reno 12 Pro","Reno 11F","Reno 10 Pro","A3 Pro","A78","A58","A38","A18","A17","F21 Pro","F19 Pro"],
+  vivo:["V40","V30","V29","V27","Y200","Y100","Y28","Y27","Y22","Y21","Y20","Y17s"],
+  realme:["12 Pro+","12+ 5G","11 Pro+","11x 5G","C67","C55","C53","C51","C35","Narzo 60"],
+  oneplus:["OnePlus 12","OnePlus 11","OnePlus Nord 4","OnePlus Nord CE 4","OnePlus Nord 3","OnePlus Nord CE 3 Lite","OnePlus 9"],
+  google:["Pixel 9 Pro XL","Pixel 9 Pro","Pixel 9","Pixel 8 Pro","Pixel 8","Pixel 7 Pro","Pixel 7","Pixel 6a"],
+  tecno:["Camon 30 Premier","Camon 30","Spark 20 Pro+","Spark 20","Spark 10 Pro","Pop 8","Pova 6"],
+  infinix:["Zero 30","Note 40 Pro","Note 40","Hot 40 Pro","Hot 40i","Hot 30","Smart 8"],
+  motorola:["Edge 50 Pro","Edge 40 Neo","Moto G84","Moto G54","Moto G34","Moto G24"],
+  nokia:["G42 5G","G22","C32","C22","C21 Plus"]
+};
+const STARTER_REPAIRS = [
+  ["display","Screen / display damaged","Screen inspection and compatible display replacement.","1–3 hours",1800,18000],
+  ["battery","Battery drains fast / swollen","Battery health check and battery replacement if required.","1–2 hours",1200,6500],
+  ["charging","Not charging / loose charging port","Check cable, charging board and port; clean or replace faulty part.","1–3 hours",500,4500],
+  ["water","Water or liquid damage","Power-off inspection, internal cleaning and board diagnostics. Recovery is not guaranteed.","Same day–2 days",800,8000],
+  ["speaker","Speaker has no sound","Audio diagnostics and speaker mesh cleaning or module replacement.","1–2 hours",500,3500],
+  ["mic","Microphone not working","Microphone and sub-board diagnostics, cleaning or replacement.","1–2 hours",500,3000],
+  ["camera","Camera blurry / not opening","Camera lens and module inspection; replace faulty camera if needed.","1–2 hours",800,7000],
+  ["software","Hanging / bootloop / software issue","Software diagnostics, supported update or system recovery. Data may be affected; confirm before service.","1–4 hours",500,2500],
+  ["network","SIM / network / Wi-Fi issue","SIM, antenna and network diagnostics; hardware repair only if needed.","1–3 hours",500,5000],
+  ["buttons","Power or volume button not working","Button flex and switch inspection, cleaning or replacement.","1–2 hours",500,3000],
+  ["backglass","Back glass / body damaged","Frame and back-cover inspection and replacement where parts are available.","2–4 hours",1500,8000]
+];
+function buildStarterDirectory(){
+  brands=STARTER_BRANDS.map(([Brand_ID,Brand_Name])=>({Brand_ID,Brand_Name,Active:"yes"}));
+  models=[];problems=[];
+  for(const [brandId,names] of Object.entries(STARTER_MODELS)){
+    names.forEach((name,index)=>{
+      const Model_ID=brandId+"-"+(index+1);
+      models.push({Model_ID,Brand_ID:brandId,Model_Name:name,Active:"yes"});
+      STARTER_REPAIRS.forEach(([id,Problem_Name,Solution_Description,Estimated_Time,Min_Charge_NPR,Max_Charge_NPR])=>{
+        problems.push({Problem_ID:Model_ID+"-"+id,Model_ID,Problem_Name,Solution_Description,Estimated_Time,Min_Charge_NPR,Max_Charge_NPR,Active:"yes"});
+      });
+    });
+  }
+}
+
 const $=id=>document.getElementById(id);
 const clean=v=>String(v??"").trim();
 const truthy=v=>["true","yes","1","available","in stock"].includes(clean(v).toLowerCase());
@@ -15,7 +62,18 @@ function renderBrands(){const active=brands.filter(b=>truthy(b.Active));$("brand
 function renderPhones(){const query=clean($("phoneSearch").value).toLowerCase();const list=phones.filter(p=>truthy(p.Active)&&(activeBrand==="all"||p.Brand_ID===activeBrand)).filter(p=>[p.Title,p.Model_ID,p.Description,p.Storage,p.RAM].join(" ").toLowerCase().includes(query));$("phoneGrid").innerHTML=list.length?list.map(p=>{const brand=brands.find(b=>b.Brand_ID===p.Brand_ID),image=clean(p.Image_URL),available=truthy(p.In_Stock);return '<article class="product-card"><div class="product-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(p.Title)+'" loading="lazy">':'<span class="product-placeholder">▣</span>')+'<span class="stock-tag">'+(available?"AVAILABLE":"CHECK AVAILABILITY")+'</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(brand?.Brand_Name||p.Brand_ID||"Mobile")+'</div><h3>'+escapeHTML(p.Title||p.Model_ID||"Phone")+'</h3><div class="product-meta">'+escapeHTML([p.Storage,p.RAM,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+money(p.Price_NPR)+'</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, I am interested in "+(p.Title||p.Model_ID))+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE <span>↗</span></a></div></article>'}).join(""):'<div class="empty-catalog">No phones to display yet. Please contact Mobile Clinic for current stock.</div>';$("phoneNote").textContent=SHEET_ID?"Showing "+list.length+" phone(s) from the latest catalogue.":"Phone stock and repair rates will be managed through Google Sheets."}
 function resetSelect(select,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>';select.disabled=true}
 function showRepair(){const modelId=$("serviceModel").value,problemId=$("serviceProblem").value,p=problems.find(x=>x.Problem_ID===problemId&&x.Model_ID===modelId);if(!p){$("repairResult").className="repair-result empty-result";$("repairResult").innerHTML='<span class="result-spark">✳</span><p>Select your brand, model and problem to see repair details.</p>';return}const charge=p.Min_Charge_NPR||p.Max_Charge_NPR?(p.Min_Charge_NPR&&p.Max_Charge_NPR&&p.Min_Charge_NPR!==p.Max_Charge_NPR?money(p.Min_Charge_NPR)+" – "+money(p.Max_Charge_NPR):money(p.Min_Charge_NPR||p.Max_Charge_NPR)):"Contact for quote",model=models.find(m=>m.Model_ID===modelId),message="Hi Mobile Clinic, I need help with "+(model?.Model_Name||modelId)+" — "+p.Problem_Name+". Please confirm the estimate.";$("repairResult").className="repair-result";$("repairResult").innerHTML='<div class="repair-detail"><div><small>PROBLEM & SOLUTION</small><b>'+escapeHTML(p.Problem_Name)+'</b><p class="solution-copy">'+escapeHTML(p.Solution_Description||"Our technician will inspect your device and recommend the right repair.")+'</p></div><div><small>ESTIMATED TIME</small><b>'+escapeHTML(p.Estimated_Time||"Confirm at shop")+'</b></div><div><small>ESTIMATED CHARGE</small><b class="repair-price">'+escapeHTML(charge)+'</b></div><a href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noreferrer">ASK / BOOK ↗</a></div>'}
-async function loadCatalogue(){if(!SHEET_ID){$("phoneGrid").innerHTML='<div class="empty-catalog">Our phone catalogue is being prepared. Contact us for available phones and current prices.</div>';$("serviceBrand").disabled=true;return}try{[brands,models,phones,problems]=await Promise.all(["Brands","Models","Phones","Problems"].map(readSheet));renderBrands();renderPhones()}catch(error){$("phoneGrid").innerHTML='<div class="empty-catalog">We could not load the live catalogue right now. Please contact Mobile Clinic for assistance.</div>';$("phoneNote").textContent="Catalogue temporarily unavailable."}}
+async function loadCatalogue(){
+  if(!SHEET_ID){
+    buildStarterDirectory();
+    renderBrands();
+    phones=[];
+    renderPhones();
+    $("phoneNote").textContent="Live shop inventory is not connected yet. Ask us for today's available phones and prices.";
+    return;
+  }
+  try{[brands,models,phones,problems]=await Promise.all(["Brands","Models","Phones","Problems"].map(readSheet));renderBrands();renderPhones()}
+  catch(error){buildStarterDirectory();renderBrands();phones=[];renderPhones();$("phoneNote").textContent="Live catalogue is temporarily unavailable. Showing the model and repair directory; contact us to confirm stock and quotes."}
+}
 $("brandFilters").addEventListener("click",e=>{const b=e.target.closest("[data-brand]");if(!b)return;activeBrand=b.dataset.brand;document.querySelectorAll(".filter-pill").forEach(x=>x.classList.toggle("active",x===b));renderPhones()});
 $("phoneSearch").addEventListener("input",renderPhones);
 $("serviceBrand").addEventListener("change",()=>{const id=$("serviceBrand").value;setOptions($("serviceModel"),models.filter(m=>m.Brand_ID===id&&truthy(m.Active)),"Model_ID","Model_Name","Select model");resetSelect($("serviceProblem"),"Select problem");$("repairResult").className="repair-result empty-result";$("repairResult").innerHTML='<span class="result-spark">✳</span><p>Now choose your model and problem.</p>'});
