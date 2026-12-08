@@ -63,23 +63,34 @@ function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function setOptions(select,rows,valueKey,labelKey,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>'+rows.map(r=>'<option value="'+escapeHTML(clean(r[valueKey]))+'">'+escapeHTML(clean(r[labelKey]))+'</option>').join("");select.disabled=rows.length===0}
 function renderBrands(){const active=brands.filter(b=>truthy(b.Active));const options=active.map(b=>'<option value="'+escapeHTML(clean(b.Brand_ID))+'">'+escapeHTML(clean(b.Brand_Name))+'</option>').join("");$("phoneBrand").innerHTML='<option value="">Select brand</option>'+options;$("serviceBrand").innerHTML='<option value="">Select brand</option>'+options;$("phoneBrand").disabled=active.length===0;$("serviceBrand").disabled=active.length===0;resetSelect($("phoneModel"),"Select model")}
 function renderPhones(){
-  const modelId=$("phoneModel").value;
+  const modelId=clean($("phoneModel").value);
   if(!modelId){$("phoneGrid").innerHTML='<div class="empty-catalog">Select a brand, then choose your phone model to view details.</div>';return}
-  const model=models.find(m=>m.Model_ID===modelId),modelName=clean(model?.Model_Name);
+  const model=models.find(m=>norm(m.Model_ID)===norm(modelId));
+  const modelName=clean(model?.Model_Name);
+  const selectedBrand=brands.find(b=>norm(b.Brand_ID)===norm(model?.Brand_ID));
+  const brandName=clean(selectedBrand?.Brand_Name);
+  const targetName=norm(modelName);
+  const targetId=norm(modelId);
   const matches=phones.filter(p=>{
     if(!isActive(p.Active))return false;
-    const ids=[p.Model_ID,p.Model_Id,p.ModelID,p.Phone_Model_ID].map(norm);
-    const names=[p.Phone_Name,p.Model_Name,p.Title,p.Phone_Model,p.Model].map(norm);
-    const target=norm(modelName);\n    return ids.includes(norm(modelId))||names.some(name=>name&&(name===target||name.endsWith(target)||target.endsWith(name)));
+    const rowIds=[p.Model_ID,p.Model_Id,p.ModelID,p.Phone_Model_ID,p.PhoneModelID].map(norm).filter(Boolean);
+    const rowNames=[p.Phone_Name,p.PhoneName,p.Model_Name,p.ModelName,p.Title,p.Phone_Model,p.PhoneModel,p.Model,p.Product_Name,p.ProductName].map(norm).filter(Boolean);
+    const nameMatches=rowNames.some(name=>{
+      if(!targetName)return false;
+      return name===targetName||name.includes(targetName)||targetName.includes(name);
+    });
+    const idMatches=rowIds.includes(targetId);
+    const brandMatches=norm(p.Brand_ID)===norm(model?.Brand_ID);
+    return idMatches||nameMatches||(brandMatches&&nameMatches);
   });
   if(!matches.length){
-    $("phoneGrid").innerHTML='<div class="empty-catalog phone-empty-detail"><b>'+escapeHTML(modelName||"Selected phone")+'</b><span>No matching product row was found in the Phones sheet. Add the exact model name in the Phone_Name or Title column, or use its Model_ID.</span><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, please tell me the availability and price of "+(modelName||"this phone"))+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE ↗</a></div>';
+    $("phoneGrid").innerHTML='<div class="empty-catalog phone-empty-detail"><b>'+escapeHTML(modelName||"Selected phone")+'</b><span>No matching product row was found in the Phones sheet. Add the model ID from the Models sheet in Model_ID, or include the exact model name in Phone_Name or Title.</span><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, please tell me the availability and price of "+(modelName||"this phone"))+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE ↗</a></div>';
     return;
   }
   $("phoneGrid").innerHTML=matches.map(p=>{
     const brand=brands.find(b=>norm(b.Brand_ID)===norm(p.Brand_ID)),image=clean(p.Image_URL),available=truthy(p.In_Stock);
-    const title=p.Phone_Name||p.Title||p.Model_Name||modelName||"Phone";
-    return '<article class="product-card"><div class="product-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(title)+'" loading="lazy">':'<span class="product-placeholder">▣</span>')+'<span class="stock-tag">'+(available?"AVAILABLE":"CHECK AVAILABILITY")+'</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(brand?.Brand_Name||p.Brand_Name||p.Brand_ID||"Mobile")+'</div><h3>'+escapeHTML(title)+'</h3><div class="product-meta">'+escapeHTML([p.Storage,p.RAM,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+money(p.Price_NPR)+'</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, I am interested in "+title)+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE <span>↗</span></a></div></article>';
+    const title=p.Phone_Name||p.PhoneName||p.Title||p.Model_Name||p.ModelName||modelName||"Phone";
+    return '<article class="product-card"><div class="product-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(title)+'" loading="lazy">':'<span class="product-placeholder">▣</span>')+'<span class="stock-tag">'+(available?"AVAILABLE":"CHECK AVAILABILITY")+'</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(brand?.Brand_Name||p.Brand_Name||p.Brand_ID||brandName||"Mobile")+'</div><h3>'+escapeHTML(title)+'</h3><div class="product-meta">'+escapeHTML([p.Storage,p.RAM,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+money(p.Price_NPR)+'</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, I am interested in "+title)+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE <span>↗</span></a></div></article>';
   }).join("");
 }
 function resetSelect(select,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>';select.disabled=true}
