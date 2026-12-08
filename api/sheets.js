@@ -1,26 +1,43 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxI5ohh65arOtxcXlB9qyrNpq1r5RBl5dxODqsM8QnsSjJgtnoeRytsFodJKEHE7sp9WQ/exec";
+
+async function readJsonResponse(response, label) {
+  const raw = await response.text();
+  let data;
+  try { data = JSON.parse(raw); }
+  catch (_) {
+    console.error(label + " returned non-JSON:", raw.slice(0, 500));
+    throw new Error(label + " returned an unexpected response. Check that the Apps Script Web App is deployed for Anyone access.");
+  }
+  if (!response.ok) throw new Error(data.error || label + " request failed (HTTP " + response.status + ").");
+  return data;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   try {
     if (req.method === "GET") {
       const upstream = await fetch(SCRIPT_URL, { redirect: "follow" });
-      if (!upstream.ok) return res.status(502).json({ ok: false, error: "Google Sheets could not be reached." });
-      const data = await upstream.json();
-      if (!data || data.ok !== true || !data.data) return res.status(502).json({ ok: false, error: "Google Apps Script did not return catalogue data. Check the web app deployment." });
+      const data = await readJsonResponse(upstream, "Google Apps Script");
+      if (!data || data.ok !== true || !data.data) return res.status(502).json({ ok: false, error: data.error || "Apps Script did not return catalogue data. Redeploy the latest Code.gs as a Web App." });
       return res.status(200).json(data);
     }
     if (req.method === "POST") {
       const payload = req.body || {};
       if (payload.action !== "enquiry") return res.status(400).json({ ok: false, error: "Unsupported action." });
-      const upstream = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" });
-      if (!upstream.ok) return res.status(502).json({ ok: false, error: "Could not save the enquiry to Google Sheets." });
-      const result = await upstream.json();
-      return res.status(result.ok ? 200 : 502).json(result);
+      const upstream = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        redirect: "follow"
+      });
+      const result = await readJsonResponse(upstream, "Google Sheets save");
+      if (!result || result.ok !== true) return res.status(502).json({ ok: false, error: result && result.error ? result.error : "Google Sheets did not confirm that the enquiry was saved." });
+      return res.status(200).json(result);
     }
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ ok: false, error: "Method not allowed." });
   } catch (error) {
     console.error("Google Sheets proxy error:", error && error.message ? error.message : error);
-    return res.status(502).json({ ok: false, error: "Google Sheets connection failed. Verify the Apps Script web app URL and access setting." });
+    return res.status(502).json({ ok: false, error: error && error.message ? error.message : "Google Sheets connection failed." });
   }
-}
+};
