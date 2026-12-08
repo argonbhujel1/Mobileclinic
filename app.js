@@ -96,8 +96,7 @@ async function loadCatalogue(){
       readSheet("Brands").catch(()=>[]),readSheet("Models").catch(()=>[]),readSheet("Phones").catch(()=>[]),readSheet("Problems").catch(()=>[])
     ]);
     buildStarterDirectory();
-    if(sheetBrands.length) brands=sheetBrands;
-    if(sheetModels.length) models=sheetModels;
+    if(sheetBrands.length&&sheetModels.length){brands=sheetBrands;models=sheetModels;}
     if(sheetPhones.length) phones=sheetPhones; else phones=[];
     if(sheetProblems.length) problems=sheetProblems;
     renderBrands();
