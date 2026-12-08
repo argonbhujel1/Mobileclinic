@@ -116,9 +116,9 @@ async function loadCatalogue(){
     }
     renderPhones();
     showRepair();
-    $("phoneNote").textContent="Live catalogue from Mobile Clinic's Google Sheet. Updates refresh automatically.";
+    $("phoneNote").textContent="Phone details are listed for reference. Message us to confirm current stock and pricing.";
   }catch(error){
-    $("phoneNote").textContent="Could not load the live Google Sheet catalogue. Please refresh or contact Mobile Clinic. ("+error.message+")";
+    $("phoneNote").textContent="Phone details are temporarily unavailable. Please contact Mobile Clinic. ("+error.message+")";
     $("phoneGrid").innerHTML='<div class="empty-catalog">Live catalogue is temporarily unavailable. Please try again shortly.</div>';
   }
 }
