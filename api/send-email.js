@@ -16,7 +16,7 @@ module.exports = async function handler(req, res) {
   if (name.length < 2 || !phone || phone.length < 7) return res.status(400).json({ error: "Please enter your name and a valid phone number." });
   try {
     const port = Number(MAIL_PORT);
-    const useTls = String(MAIL_USE_TLS || "").toLowerCase() === "true";
+    const useTls = ["true", "1", "yes"].includes(String(MAIL_USE_TLS || "").trim().toLowerCase());
     const transporter = nodemailer.createTransport({
       host: MAIL_SERVER, port, secure: port === 465, requireTLS: useTls && port !== 465,
       auth: { user: MAIL_USERNAME, pass: MAIL_PASSWORD },
@@ -29,7 +29,11 @@ module.exports = async function handler(req, res) {
     });
     return res.status(200).json({ ok: true });
   } catch (error) {
-    console.error("Mail delivery failed:", error && error.message ? error.message : "Unknown mail error");
-    return res.status(502).json({ error: "We could not send your enquiry right now. Please call or WhatsApp us." });
+    const code = error && error.code ? String(error.code) : "UNKNOWN";
+    console.error("Mail delivery failed:", code, error && error.message ? error.message : "Unknown mail error");
+    let userMessage = "Email delivery failed (" + code + "). Please call or WhatsApp us.";
+    if (code === "EAUTH") userMessage = "Gmail rejected the login. Check MAIL_USERNAME and use a Gmail App Password in MAIL_PASSWORD.";
+    else if (code === "ETIMEDOUT" || code === "ECONNECTION" || code === "ESOCKET") userMessage = "Could not connect to Gmail SMTP. Check MAIL_SERVER, MAIL_PORT and MAIL_USE_TLS.";
+    return res.status(502).json({ error: userMessage });
   }
 }
