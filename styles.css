@@ -87,3 +87,24 @@ body{font-size:16px;font-weight:500}
 .a11y-launch{position:fixed;left:18px;bottom:20px;z-index:80;width:48px;height:48px;border:0;border-radius:50%;background:#10233d;color:#fff;font-size:23px;box-shadow:0 5px 24px #07182e44;cursor:pointer}.a11y-panel{position:fixed;left:18px;bottom:78px;z-index:81;width:min(310px,calc(100vw - 36px));padding:18px;background:#fff;color:#10233d;border:1px solid #d8e0e8;border-radius:14px;box-shadow:0 15px 45px #07182e30;font:14px var(--font)}.a11y-panel[hidden]{display:none}.a11y-panel h2{font:800 17px var(--display);margin:0 0 7px;letter-spacing:-.02em;color:#10233d}.a11y-panel p{font-size:12px;color:#566575;line-height:1.5;margin:0 0 13px}.a11y-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.a11y-actions button,.a11y-close{border:1px solid #d5dee8;background:#f4f7fa;color:#10233d;border-radius:8px;padding:10px;font-weight:700;cursor:pointer}.a11y-close{width:100%;margin-top:9px;background:#10233d;color:white}.a11y-panel button:focus-visible,.a11y-launch:focus-visible{outline:3px solid #00bfe8;outline-offset:3px}body.a11y-large-text{font-size:1.12em}body.a11y-large-text p,body.a11y-large-text a,body.a11y-large-text label,body.a11y-large-text button{font-size:1.08em!important}body.a11y-high-contrast{filter:contrast(1.22)}body.a11y-reduced-motion *,body.a11y-reduced-motion *:before,body.a11y-reduced-motion *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 /* Mobile Clinic brand logo */
 .brand-logo{width:48px;height:48px;object-fit:contain;border-radius:9px;background:#fff;flex:none}.footer-brand .brand-logo{width:56px;height:56px}.brand-mark{display:none}
+
+/* Responsive brand mark sizing — desktop, tablet and mobile */
+.site-header{min-width:0}
+.site-header>.brand{min-width:0;flex:0 1 auto;gap:12px}
+.site-header .brand-logo{display:block;width:clamp(52px,5vw,68px);height:clamp(52px,5vw,68px);max-width:68px;object-fit:contain;flex:0 0 auto;padding:2px}
+.site-header .brand-copy{min-width:0}
+.site-header .brand-copy strong{white-space:nowrap}
+.footer-brand .brand-logo{display:block;width:64px;height:64px;max-width:64px;object-fit:contain;flex:0 0 auto}
+@media(max-width:900px){
+ .site-header{padding-left:4%;padding-right:4%}
+ .site-header .brand-logo{width:54px;height:54px}
+ .main-nav{gap:16px}
+}
+@media(max-width:650px){
+ .site-header{padding-left:5%;padding-right:5%}
+ .site-header .brand-logo{width:44px;height:44px}
+ .site-header .brand{gap:8px}
+ .site-header .brand-copy strong{font-size:18px}
+ .site-header .brand-copy small{font-size:7px;letter-spacing:.12em}
+ .footer-brand .brand-logo{width:52px;height:52px}
+}
