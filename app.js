@@ -56,7 +56,7 @@ const clean=v=>String(v??"").trim();
 const truthy=v=>["true","yes","1","available","in stock"].includes(clean(v).toLowerCase());
 const money=v=>{const n=Number(String(v??"").replace(/[^\d.]/g,""));return Number.isFinite(n)&&n>0?"Rs. "+n.toLocaleString("en-IN"):"Contact for price"};
 function parseCSV(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];if(c==='"'&&quoted&&next==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===","&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&next==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);if(!rows.length)return[];const headers=rows.shift().map(h=>h.trim().replace(/^\uFEFF/,""));return rows.map(values=>Object.fromEntries(headers.map((h,i)=>[h,values[i]??""])))}
-async function readSheet(tab){const response=await fetch("/api/sheets?tab="+encodeURIComponent(tab));if(!response.ok)throw new Error("Unable to load "+tab);const result=await response.json();if(!result.ok)throw new Error(result.error||"Unable to load "+tab);return Array.isArray(result.data?.[tab])?result.data[tab]:[]}
+async function readSheet(tab){const response=await fetch("/api/sheets?tab="+encodeURIComponent(tab)+"&_="+Date.now(),{cache:"no-store"});if(!response.ok)throw new Error("Unable to load "+tab);const result=await response.json();if(!result.ok)throw new Error(result.error||"Unable to load "+tab);return Array.isArray(result.data?.[tab])?result.data[tab]:[]}
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function setOptions(select,rows,valueKey,labelKey,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>'+rows.map(r=>'<option value="'+escapeHTML(clean(r[valueKey]))+'">'+escapeHTML(clean(r[labelKey]))+'</option>').join("");select.disabled=rows.length===0}
 function renderBrands(){const active=brands.filter(b=>truthy(b.Active));const options=active.map(b=>'<option value="'+escapeHTML(clean(b.Brand_ID))+'">'+escapeHTML(clean(b.Brand_Name))+'</option>').join("");$("phoneBrand").innerHTML='<option value="">Select brand</option>'+options;$("serviceBrand").innerHTML='<option value="">Select brand</option>'+options;$("phoneBrand").disabled=active.length===0;$("serviceBrand").disabled=active.length===0;resetSelect($("phoneModel"),"Select model")}
@@ -74,16 +74,31 @@ function renderPhones(){
 function resetSelect(select,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>';select.disabled=true}
 function showRepair(){const modelId=$("serviceModel").value,problemId=$("serviceProblem").value,p=problems.find(x=>x.Problem_ID===problemId&&x.Model_ID===modelId);if(!p){$("repairResult").className="repair-result empty-result";$("repairResult").innerHTML='<span class="result-spark">✳</span><p>Select your brand, model and problem to see repair details.</p>';return}const charge=p.Min_Charge_NPR||p.Max_Charge_NPR?(p.Min_Charge_NPR&&p.Max_Charge_NPR&&p.Min_Charge_NPR!==p.Max_Charge_NPR?money(p.Min_Charge_NPR)+" – "+money(p.Max_Charge_NPR):money(p.Min_Charge_NPR||p.Max_Charge_NPR)):"Contact for quote",model=models.find(m=>m.Model_ID===modelId),message="Hi Mobile Clinic, I need help with "+(model?.Model_Name||modelId)+" — "+p.Problem_Name+". Please confirm the estimate.";$("repairResult").className="repair-result";$("repairResult").innerHTML='<div class="repair-detail"><div><small>PROBLEM & SOLUTION</small><b>'+escapeHTML(p.Problem_Name)+'</b><p class="solution-copy">'+escapeHTML(p.Solution_Description||"Our technician will inspect your device and recommend the right repair.")+'</p></div><div><small>ESTIMATED TIME</small><b>'+escapeHTML(p.Estimated_Time||"Confirm at shop")+'</b></div><div><small>ESTIMATED CHARGE</small><b class="repair-price">'+escapeHTML(charge)+'</b></div><a href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noreferrer">ASK / BOOK ↗</a></div>'}
 async function loadCatalogue(){
-  if(!SHEET_ID){
-    buildStarterDirectory();
+  const selected={phoneBrand:$("phoneBrand").value,phoneModel:$("phoneModel").value,serviceBrand:$("serviceBrand").value,serviceModel:$("serviceModel").value,serviceProblem:$("serviceProblem").value};
+  try{
+    [brands,models,phones,problems]=await Promise.all(["Brands","Models","Phones","Problems"].map(readSheet));
     renderBrands();
-    phones=models.map(m=>({Active:"yes",Brand_ID:m.Brand_ID,Model_ID:m.Model_ID,Title:m.Model_Name,In_Stock:"no",Condition:"Ask availability",Description:"Contact Mobile Clinic to confirm stock and price."}));
+    if(brands.some(b=>b.Brand_ID===selected.phoneBrand&&truthy(b.Active))){
+      $("phoneBrand").value=selected.phoneBrand;
+      setOptions($("phoneModel"),models.filter(m=>m.Brand_ID===selected.phoneBrand&&truthy(m.Active)),"Model_ID","Model_Name","Select model");
+      if(models.some(m=>m.Model_ID===selected.phoneModel&&m.Brand_ID===selected.phoneBrand&&truthy(m.Active))) $("phoneModel").value=selected.phoneModel;
+    }
+    if(brands.some(b=>b.Brand_ID===selected.serviceBrand&&truthy(b.Active))){
+      $("serviceBrand").value=selected.serviceBrand;
+      setOptions($("serviceModel"),models.filter(m=>m.Brand_ID===selected.serviceBrand&&truthy(m.Active)),"Model_ID","Model_Name","Select model");
+      if(models.some(m=>m.Model_ID===selected.serviceModel&&m.Brand_ID===selected.serviceBrand&&truthy(m.Active))){
+        $("serviceModel").value=selected.serviceModel;
+        setOptions($("serviceProblem"),problems.filter(p=>p.Model_ID===selected.serviceModel&&truthy(p.Active)),"Problem_ID","Problem_Name","Select problem");
+        if(problems.some(p=>p.Problem_ID===selected.serviceProblem&&truthy(p.Active))) $("serviceProblem").value=selected.serviceProblem;
+      }
+    }
     renderPhones();
-    $("phoneNote").textContent="Model directory shown for reference. Actual stock and prices must be confirmed with Mobile Clinic.";
-    return;
+    showRepair();
+    $("phoneNote").textContent="Live catalogue from Mobile Clinic's Google Sheet. Updates refresh automatically.";
+  }catch(error){
+    $("phoneNote").textContent="Could not load the live Google Sheet catalogue. Please refresh or contact Mobile Clinic. ("+error.message+")";
+    $("phoneGrid").innerHTML='<div class="empty-catalog">Live catalogue is temporarily unavailable. Please try again shortly.</div>';
   }
-  try{[brands,models,phones,problems]=await Promise.all(["Brands","Models","Phones","Problems"].map(readSheet));renderBrands();renderPhones()}
-  catch(error){buildStarterDirectory();renderBrands();phones=models.map(m=>({Active:"yes",Brand_ID:m.Brand_ID,Model_ID:m.Model_ID,Title:m.Model_Name,In_Stock:"no",Condition:"Ask availability",Description:"Contact Mobile Clinic to confirm stock and price."}));renderPhones();$("phoneNote").textContent="Showing the model and repair directory; contact us to confirm stock and quotes."}
 }
 $("phoneBrand").addEventListener("change",()=>{const id=$("phoneBrand").value;setOptions($("phoneModel"),models.filter(m=>m.Brand_ID===id&&truthy(m.Active)),"Model_ID","Model_Name","Select model");renderPhones()});
 $("phoneModel").addEventListener("change",renderPhones);
@@ -93,3 +108,6 @@ $("serviceProblem").addEventListener("change",showRepair);
 $("enquiryForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),d=new FormData(form),payload={name:clean(d.get("name")),phone:clean(d.get("phone")),type:clean(d.get("type")),message:clean(d.get("message"))};$("formNote").textContent="Saving your enquiry…";button.disabled=true;button.textContent="Saving…";try{const response=await fetch("/api/sheets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,action:"enquiry"})});const result=await response.json().catch(()=>({}));if(!response.ok||result.ok!==true)throw new Error(result.error||"Google Sheets save failed. Please try again.");form.reset();$("formNote").textContent="Thank you! Your enquiry has been saved successfully."; $("formNote").classList.add("success")}catch(error){$("formNote").textContent=error.message||"Could not save your enquiry. Please call or WhatsApp us.";$("formNote").classList.remove("success")}finally{button.disabled=false;button.innerHTML='Send enquiry <span>↗</span>'}});$("menuToggle").addEventListener("click",()=>{const open=$("mainNav").classList.toggle("open");$("menuToggle").setAttribute("aria-expanded",String(open))});
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>$("mainNav").classList.remove("open")));
 $("year").textContent=new Date().getFullYear();loadCatalogue();
+// Refresh catalogue from Google Sheets every 60 seconds while the page is visible.
+setInterval(()=>{if(!document.hidden)loadCatalogue()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadCatalogue()});
