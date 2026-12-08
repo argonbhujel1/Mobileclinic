@@ -98,6 +98,25 @@ function renderPhones(){
     return '<article class="product-card"><div class="product-image"><img src="'+escapeHTML(image)+'" alt="'+escapeHTML(title)+'" loading="lazy" onerror="handlePhoneImageError(this)"><span class="stock-tag">'+(available?"AVAILABLE":"CHECK AVAILABILITY")+'</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(productBrand?.Brand_Name||p.Brand_Name||p.Brand_ID||brandName)+'</div><h3>'+escapeHTML(title)+'</h3><div class="product-meta">'+escapeHTML([p.Storage,p.RAM,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+money(p.Price_NPR)+'</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, I am interested in "+title+". Please confirm availability.")+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE ↗</a></div></article>';
   }).join("");
 }
+
+async function loadTeam(){
+  const grid=document.getElementById("teamGrid");
+  if(!grid)return;
+  grid.innerHTML='<p class="team-loading">Loading our team…</p>';
+  try{
+    const rows=await readSheet("Team");
+    const members=rows.filter(m=>isActive(m.Active)).sort((x,y)=>(Number(x.Display_Order)||999)-(Number(y.Display_Order)||999));
+    if(!members.length){grid.innerHTML='<div class="team-empty"><b>Meet the people behind Mobile Clinic</b><p>Our owner and team profiles will appear here soon.</p></div>';return;}
+    grid.innerHTML=members.map(m=>{
+      const name=clean(m.Name)||"Mobile Clinic Team";
+      const role=clean(m.Role)||"Team Member";
+      const photo=clean(m.Photo_URL);
+      const bio=clean(m.Bio);
+      const image=photo?'<img src="'+escapeHTML(photo)+'" alt="'+escapeHTML(name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'.team-photo\').classList.add(\'no-photo\');this.remove()">':'<span class="team-initial">'+escapeHTML(name.charAt(0).toUpperCase())+'</span>';
+      return '<article class="team-card"><div class="team-photo">'+image+'</div><div class="team-info"><span class="team-role">'+escapeHTML(role)+'</span><h3>'+escapeHTML(name)+'</h3>'+(bio?'<p>'+escapeHTML(bio)+'</p>':'')+'</div></article>';
+    }).join("");
+  }catch(error){grid.innerHTML='<div class="team-empty"><b>Our team</b><p>Team profiles are being updated. Please check back soon.</p></div>';}
+}
 function resetSelect(select,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>';select.disabled=true}
 function showRepair(){const modelId=$("serviceModel").value,problemId=$("serviceProblem").value,p=problems.find(x=>x.Problem_ID===problemId&&x.Model_ID===modelId);if(!p){$("repairResult").className="repair-result empty-result";$("repairResult").innerHTML='<span class="result-spark">✳</span><p>Select your brand, model and problem to see repair details.</p>';return}const charge=p.Min_Charge_NPR||p.Max_Charge_NPR?(p.Min_Charge_NPR&&p.Max_Charge_NPR&&p.Min_Charge_NPR!==p.Max_Charge_NPR?money(p.Min_Charge_NPR)+" – "+money(p.Max_Charge_NPR):money(p.Min_Charge_NPR||p.Max_Charge_NPR)):"Contact for quote",model=models.find(m=>m.Model_ID===modelId),message="Hi Mobile Clinic, I need help with "+(model?.Model_Name||modelId)+" — "+p.Problem_Name+". Please confirm the estimate.";$("repairResult").className="repair-result";$("repairResult").innerHTML='<div class="repair-detail"><div><small>PROBLEM & SOLUTION</small><b>'+escapeHTML(p.Problem_Name)+'</b><p class="solution-copy">'+escapeHTML(p.Solution_Description||"Our technician will inspect your device and recommend the right repair.")+'</p></div><div><small>ESTIMATED TIME</small><b>'+escapeHTML(p.Estimated_Time||"Confirm at shop")+'</b></div><div><small>ESTIMATED CHARGE</small><b class="repair-price">'+escapeHTML(charge)+'</b></div><a href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noreferrer">ASK / BOOK ↗</a></div>'}
 async function loadCatalogue(){
@@ -143,5 +162,5 @@ $("enquiryForm").addEventListener("submit",async e=>{e.preventDefault();const fo
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>$("mainNav").classList.remove("open")));
 $("year").textContent=new Date().getFullYear();loadCatalogue();
 // Refresh catalogue from Google Sheets every 60 seconds while the page is visible.
-setInterval(()=>{if(!document.hidden)loadCatalogue()},60000);
+setInterval(()=>{if(!document.hidden){loadCatalogue();loadTeam()}},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadCatalogue()});
