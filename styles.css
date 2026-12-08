@@ -108,3 +108,21 @@ body{font-size:16px;font-weight:500}
  .site-header .brand-copy small{font-size:7px;letter-spacing:.12em}
  .footer-brand .brand-logo{width:52px;height:52px}
 }
+
+/* About page team directory — powered by the Team Google Sheet tab */
+.team-section{background:#f7f9f4;padding-top:90px;padding-bottom:100px}
+.team-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:35px;margin:22px 0 42px}
+.team-heading h2{margin:0}.team-heading>p{max-width:410px;color:#758078;font-size:15px;line-height:1.85;margin:0 0 6px}
+.team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.team-card{background:#fff;border:1px solid #e4e9df;border-radius:10px;overflow:hidden;min-width:0;transition:transform .2s,box-shadow .2s}
+.team-card:hover{transform:translateY(-4px);box-shadow:0 15px 35px #17263a12}
+.team-photo{height:250px;background:#eaf0e4;display:grid;place-items:center;overflow:hidden}
+.team-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.team-photo.no-photo{background:linear-gradient(135deg,#eaf0e4,#dbe8ce)}
+.team-initial{font-size:64px;font-weight:800;color:#789d4b}
+.team-info{padding:20px}.team-role{display:inline-block;color:#739644;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.team-info h3{font-size:19px;font-weight:800;margin:8px 0 0;color:#142238}.team-info p{font-size:13px;line-height:1.75;color:#77827a;margin:10px 0 0}
+.team-loading,.team-empty{grid-column:1/-1;padding:30px;text-align:center;border:1px dashed #d7dfd2;border-radius:9px;color:#77827a}
+.team-empty b{display:block;color:#17263a;font-size:17px}.team-empty p{font-size:13px;margin:8px 0 0}
+@media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team-photo{height:230px}}
+@media(max-width:650px){.team-section{padding:70px 6%}.team-heading{display:block;margin-bottom:28px}.team-heading>p{margin-top:18px;font-size:14px}.team-grid{gap:12px}.team-photo{height:165px}.team-info{padding:14px}.team-info h3{font-size:16px}.team-role{font-size:9px}.team-info p{font-size:12px}}
