@@ -66,31 +66,25 @@ function renderPhones(){
   const modelId=clean($("phoneModel").value);
   if(!modelId){$("phoneGrid").innerHTML='<div class="empty-catalog">Select a brand, then choose your phone model to view details.</div>';return}
   const model=models.find(m=>norm(m.Model_ID)===norm(modelId));
-  const modelName=clean(model?.Model_Name);
-  const selectedBrand=brands.find(b=>norm(b.Brand_ID)===norm(model?.Brand_ID));
-  const brandName=clean(selectedBrand?.Brand_Name);
-  const targetName=norm(modelName);
-  const targetId=norm(modelId);
+  const modelName=clean(model?.Model_Name)||"Selected phone";
+  const brand=brands.find(b=>norm(b.Brand_ID)===norm(model?.Brand_ID));
+  const brandName=clean(brand?.Brand_Name)||"Mobile";
+  const targetName=norm(modelName),targetId=norm(modelId);
   const matches=phones.filter(p=>{
     if(!isActive(p.Active))return false;
-    const rowIds=[p.Model_ID,p.Model_Id,p.ModelID,p.Phone_Model_ID,p.PhoneModelID].map(norm).filter(Boolean);
-    const rowNames=[p.Phone_Name,p.PhoneName,p.Model_Name,p.ModelName,p.Title,p.Phone_Model,p.PhoneModel,p.Model,p.Product_Name,p.ProductName].map(norm).filter(Boolean);
-    const nameMatches=rowNames.some(name=>{
-      if(!targetName)return false;
-      return name===targetName||name.includes(targetName)||targetName.includes(name);
-    });
-    const idMatches=rowIds.includes(targetId);
-    const brandMatches=norm(p.Brand_ID)===norm(model?.Brand_ID);
-    return idMatches||nameMatches||(brandMatches&&nameMatches);
+    const ids=[p.Model_ID,p.Model_Id,p.ModelID,p.Phone_Model_ID,p.PhoneModelID].map(norm).filter(Boolean);
+    const names=[p.Phone_Name,p.PhoneName,p.Model_Name,p.ModelName,p.Title,p.Phone_Model,p.PhoneModel,p.Model,p.Product_Name,p.ProductName].map(norm).filter(Boolean);
+    return ids.includes(targetId)||names.some(n=>n&&(n===targetName||n.includes(targetName)||targetName.includes(n)));
   });
   if(!matches.length){
-    $("phoneGrid").innerHTML='<div class="empty-catalog phone-empty-detail"><b>'+escapeHTML(modelName||"Selected phone")+'</b><span>No matching product row was found in the Phones sheet. Add the model ID from the Models sheet in Model_ID, or include the exact model name in Phone_Name or Title.</span><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, please tell me the availability and price of "+(modelName||"this phone"))+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE ↗</a></div>';
+    const message="Hi Mobile Clinic, please confirm availability, price and condition for "+brandName+" "+modelName+".";
+    $("phoneGrid").innerHTML='<article class="product-card model-enquiry-card"><div class="product-image model-placeholder"><span class="model-device">▯</span><span class="stock-tag">CHECK AVAILABILITY</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(brandName)+'</div><h3>'+escapeHTML(modelName)+'</h3><div class="product-meta">Price and stock confirmed by our team</div><div class="product-price">Contact for price</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noreferrer">CHECK PRICE & STOCK ↗</a></div></article>';
     return;
   }
   $("phoneGrid").innerHTML=matches.map(p=>{
-    const brand=brands.find(b=>norm(b.Brand_ID)===norm(p.Brand_ID)),image=clean(p.Image_URL),available=truthy(p.In_Stock);
-    const title=p.Phone_Name||p.PhoneName||p.Title||p.Model_Name||p.ModelName||modelName||"Phone";
-    return '<article class="product-card"><div class="product-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(title)+'" loading="lazy">':'<span class="product-placeholder">▣</span>')+'<span class="stock-tag">'+(available?"AVAILABLE":"CHECK AVAILABILITY")+'</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(brand?.Brand_Name||p.Brand_Name||p.Brand_ID||brandName||"Mobile")+'</div><h3>'+escapeHTML(title)+'</h3><div class="product-meta">'+escapeHTML([p.Storage,p.RAM,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+money(p.Price_NPR)+'</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, I am interested in "+title)+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE <span>↗</span></a></div></article>';
+    const productBrand=brands.find(b=>norm(b.Brand_ID)===norm(p.Brand_ID)),image=clean(p.Image_URL),available=truthy(p.In_Stock);
+    const title=p.Phone_Name||p.PhoneName||p.Title||p.Model_Name||p.ModelName||modelName;
+    return '<article class="product-card"><div class="product-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(title)+'" loading="lazy">':'<span class="product-placeholder">▣</span>')+'<span class="stock-tag">'+(available?"AVAILABLE":"CHECK AVAILABILITY")+'</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(productBrand?.Brand_Name||p.Brand_Name||p.Brand_ID||brandName)+'</div><h3>'+escapeHTML(title)+'</h3><div class="product-meta">'+escapeHTML([p.Storage,p.RAM,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+money(p.Price_NPR)+'</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, I am interested in "+title+". Please confirm availability.")+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE ↗</a></div></article>';
   }).join("");
 }
 function resetSelect(select,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>';select.disabled=true}
@@ -98,28 +92,36 @@ function showRepair(){const modelId=$("serviceModel").value,problemId=$("service
 async function loadCatalogue(){
   const selected={phoneBrand:$("phoneBrand").value,phoneModel:$("phoneModel").value,serviceBrand:$("serviceBrand").value,serviceModel:$("serviceModel").value,serviceProblem:$("serviceProblem").value};
   try{
-    [brands,models,phones,problems]=await Promise.all(["Brands","Models","Phones","Problems"].map(readSheet));
+    const [sheetBrands,sheetModels,sheetPhones,sheetProblems]=await Promise.all([
+      readSheet("Brands").catch(()=>[]),readSheet("Models").catch(()=>[]),readSheet("Phones").catch(()=>[]),readSheet("Problems").catch(()=>[])
+    ]);
+    buildStarterDirectory();
+    if(sheetBrands.length) brands=sheetBrands;
+    if(sheetModels.length) models=sheetModels;
+    if(sheetPhones.length) phones=sheetPhones; else phones=[];
+    if(sheetProblems.length) problems=sheetProblems;
     renderBrands();
-    if(brands.some(b=>b.Brand_ID===selected.phoneBrand&&truthy(b.Active))){
+    const activeBrands=brands.filter(b=>isActive(b.Active));
+    const activeModels=models.filter(m=>isActive(m.Active));
+    if(activeBrands.some(b=>norm(b.Brand_ID)===norm(selected.phoneBrand))){
       $("phoneBrand").value=selected.phoneBrand;
-      setOptions($("phoneModel"),models.filter(m=>m.Brand_ID===selected.phoneBrand&&truthy(m.Active)),"Model_ID","Model_Name","Select model");
-      if(models.some(m=>m.Model_ID===selected.phoneModel&&m.Brand_ID===selected.phoneBrand&&truthy(m.Active))) $("phoneModel").value=selected.phoneModel;
     }
-    if(brands.some(b=>b.Brand_ID===selected.serviceBrand&&truthy(b.Active))){
-      $("serviceBrand").value=selected.serviceBrand;
-      setOptions($("serviceModel"),models.filter(m=>m.Brand_ID===selected.serviceBrand&&truthy(m.Active)),"Model_ID","Model_Name","Select model");
-      if(models.some(m=>m.Model_ID===selected.serviceModel&&m.Brand_ID===selected.serviceBrand&&truthy(m.Active))){
-        $("serviceModel").value=selected.serviceModel;
-        setOptions($("serviceProblem"),problems.filter(p=>p.Model_ID===selected.serviceModel&&truthy(p.Active)),"Problem_ID","Problem_Name","Select problem");
-        if(problems.some(p=>p.Problem_ID===selected.serviceProblem&&truthy(p.Active))) $("serviceProblem").value=selected.serviceProblem;
-      }
+    const phoneBrandId=$("phoneBrand").value;
+    setOptions($("phoneModel"),activeModels.filter(m=>norm(m.Brand_ID)===norm(phoneBrandId)),"Model_ID","Model_Name","Select model");
+    if(activeModels.some(m=>norm(m.Model_ID)===norm(selected.phoneModel)&&norm(m.Brand_ID)===norm(phoneBrandId))) $("phoneModel").value=selected.phoneModel;
+    if(activeBrands.some(b=>norm(b.Brand_ID)===norm(selected.serviceBrand))) $("serviceBrand").value=selected.serviceBrand;
+    const serviceBrandId=$("serviceBrand").value;
+    setOptions($("serviceModel"),activeModels.filter(m=>norm(m.Brand_ID)===norm(serviceBrandId)),"Model_ID","Model_Name","Select model");
+    if(activeModels.some(m=>norm(m.Model_ID)===norm(selected.serviceModel)&&norm(m.Brand_ID)===norm(serviceBrandId))){
+      $("serviceModel").value=selected.serviceModel;
+      setOptions($("serviceProblem"),problems.filter(p=>norm(p.Model_ID)===norm(selected.serviceModel)&&isActive(p.Active)),"Problem_ID","Problem_Name","Select problem");
+      if(problems.some(p=>norm(p.Problem_ID)===norm(selected.serviceProblem))) $("serviceProblem").value=selected.serviceProblem;
     }
-    renderPhones();
-    showRepair();
-    $("phoneNote").textContent="Phone details are listed for reference. Message us to confirm current stock and pricing.";
+    renderPhones();showRepair();
+    $("phoneNote").textContent=phones.length?"Listed product details shown below. Contact us to confirm current stock.":"Phone model directory is available. Contact us to confirm current stock and price.";
   }catch(error){
-    $("phoneNote").textContent="Phone details are temporarily unavailable. Please contact Mobile Clinic. ("+error.message+")";
-    $("phoneGrid").innerHTML='<div class="empty-catalog">Live catalogue is temporarily unavailable. Please try again shortly.</div>';
+    $("phoneNote").textContent="Phone directory could not be loaded. Please contact Mobile Clinic.";
+    $("phoneGrid").innerHTML='<div class="empty-catalog">Please contact Mobile Clinic for phone availability.</div>';
   }
 }
 $("phoneBrand").addEventListener("change",()=>{const id=$("phoneBrand").value;setOptions($("phoneModel"),models.filter(m=>m.Brand_ID===id&&truthy(m.Active)),"Model_ID","Model_Name","Select model");renderPhones()});
