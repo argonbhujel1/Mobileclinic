@@ -1,6 +1,6 @@
 /* Google Sheets powered catalogue. Publish the spreadsheet to the web, then set SHEET_ID. */
 const SHEET_ID = "1DEWQ8MJW4BuJ19cywn54gWsOhMveri_tBRB-8VfPLY0";
-const SHEET_WRITE_URL = "";
+const SHEET_WRITE_URL = "https://script.google.com/macros/s/AKfycbxI5ohh65arOtxcXlB9qyrNpq1r5RBl5dxODqsM8QnsSjJgtnoeRytsFodJKEHE7sp9WQ/exec";
 const CONTACT_EMAIL = "Bishal2014nir@gmail.com";
 const WHATSAPP_NUMBER = "9779819378583";
 let phones=[],brands=[],models=[],problems=[];
@@ -56,7 +56,7 @@ const clean=v=>String(v??"").trim();
 const truthy=v=>["true","yes","1","available","in stock"].includes(clean(v).toLowerCase());
 const money=v=>{const n=Number(String(v??"").replace(/[^\d.]/g,""));return Number.isFinite(n)&&n>0?"Rs. "+n.toLocaleString("en-IN"):"Contact for price"};
 function parseCSV(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];if(c==='"'&&quoted&&next==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===","&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&next==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);if(!rows.length)return[];const headers=rows.shift().map(h=>h.trim().replace(/^\uFEFF/,""));return rows.map(values=>Object.fromEntries(headers.map((h,i)=>[h,values[i]??""])))}
-async function readSheet(tab){const url="https://docs.google.com/spreadsheets/d/"+encodeURIComponent(SHEET_ID)+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent(tab);const response=await fetch(url);if(!response.ok)throw new Error("Unable to load "+tab);return parseCSV(await response.text())}
+async function readSheet(tab){const response=await fetch("/api/sheets?tab="+encodeURIComponent(tab));if(!response.ok)throw new Error("Unable to load "+tab);const result=await response.json();if(!result.ok)throw new Error(result.error||"Unable to load "+tab);return Array.isArray(result.data?.[tab])?result.data[tab]:[]}
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function setOptions(select,rows,valueKey,labelKey,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>'+rows.map(r=>'<option value="'+escapeHTML(clean(r[valueKey]))+'">'+escapeHTML(clean(r[labelKey]))+'</option>').join("");select.disabled=rows.length===0}
 function renderBrands(){const active=brands.filter(b=>truthy(b.Active));const options=active.map(b=>'<option value="'+escapeHTML(clean(b.Brand_ID))+'">'+escapeHTML(clean(b.Brand_Name))+'</option>').join("");$("phoneBrand").innerHTML='<option value="">Select brand</option>'+options;$("serviceBrand").innerHTML='<option value="">Select brand</option>'+options;$("phoneBrand").disabled=active.length===0;$("serviceBrand").disabled=active.length===0;resetSelect($("phoneModel"),"Select model")}
