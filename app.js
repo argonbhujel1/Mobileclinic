@@ -54,6 +54,8 @@ function buildStarterDirectory(){
 const $=id=>document.getElementById(id);
 const clean=v=>String(v??"").trim();
 const truthy=v=>["true","yes","1","available","in stock"].includes(clean(v).toLowerCase());
+const isActive=v=>!clean(v)||truthy(v);
+const norm=v=>clean(v).toLowerCase().replace(/[^a-z0-9]/g,"");
 const money=v=>{const n=Number(String(v??"").replace(/[^\d.]/g,""));return Number.isFinite(n)&&n>0?"Rs. "+n.toLocaleString("en-IN"):"Contact for price"};
 function parseCSV(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];if(c==='"'&&quoted&&next==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===","&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&next==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);if(!rows.length)return[];const headers=rows.shift().map(h=>h.trim().replace(/^\uFEFF/,""));return rows.map(values=>Object.fromEntries(headers.map((h,i)=>[h,values[i]??""])))}
 async function readSheet(tab){const response=await fetch("/api/sheets?tab="+encodeURIComponent(tab)+"&_="+Date.now(),{cache:"no-store"});if(!response.ok)throw new Error("Unable to load "+tab);const result=await response.json();if(!result.ok)throw new Error(result.error||"Unable to load "+tab);return Array.isArray(result.data?.[tab])?result.data[tab]:[]}
@@ -63,13 +65,22 @@ function renderBrands(){const active=brands.filter(b=>truthy(b.Active));const op
 function renderPhones(){
   const modelId=$("phoneModel").value;
   if(!modelId){$("phoneGrid").innerHTML='<div class="empty-catalog">Select a brand, then choose your phone model to view details.</div>';return}
-  const model=models.find(m=>m.Model_ID===modelId);
-  const matches=phones.filter(p=>truthy(p.Active)&&(p.Model_ID===modelId||clean(p.Title).toLowerCase()===clean(model?.Model_Name).toLowerCase()));
+  const model=models.find(m=>m.Model_ID===modelId),modelName=clean(model?.Model_Name);
+  const matches=phones.filter(p=>{
+    if(!isActive(p.Active))return false;
+    const ids=[p.Model_ID,p.Model_Id,p.ModelID,p.Phone_Model_ID].map(norm);
+    const names=[p.Phone_Name,p.Model_Name,p.Title,p.Phone_Model,p.Model].map(norm);
+    return ids.includes(norm(modelId))||names.includes(norm(modelName));
+  });
   if(!matches.length){
-    $("phoneGrid").innerHTML='<div class="empty-catalog phone-empty-detail"><b>'+escapeHTML(model?.Model_Name||"Selected phone")+'</b><span>Stock details are not listed yet. Contact Mobile Clinic to confirm availability and price.</span><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, please tell me the availability and price of "+(model?.Model_Name||"this phone"))+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE ↗</a></div>';
+    $("phoneGrid").innerHTML='<div class="empty-catalog phone-empty-detail"><b>'+escapeHTML(modelName||"Selected phone")+'</b><span>No matching product row was found in the Phones sheet. Add the exact model name in the Phone_Name or Title column, or use its Model_ID.</span><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, please tell me the availability and price of "+(modelName||"this phone"))+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE ↗</a></div>';
     return;
   }
-  $("phoneGrid").innerHTML=matches.map(p=>{const brand=brands.find(b=>b.Brand_ID===p.Brand_ID),image=clean(p.Image_URL),available=truthy(p.In_Stock);return '<article class="product-card"><div class="product-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(p.Title||model?.Model_Name)+'" loading="lazy">':'<span class="product-placeholder">▣</span>')+'<span class="stock-tag">'+(available?"AVAILABLE":"CHECK AVAILABILITY")+'</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(brand?.Brand_Name||p.Brand_ID||"Mobile")+'</div><h3>'+escapeHTML(p.Title||model?.Model_Name||"Phone")+'</h3><div class="product-meta">'+escapeHTML([p.Storage,p.RAM,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+money(p.Price_NPR)+'</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, I am interested in "+(p.Title||model?.Model_Name))+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE <span>↗</span></a></div></article>'}).join("");
+  $("phoneGrid").innerHTML=matches.map(p=>{
+    const brand=brands.find(b=>norm(b.Brand_ID)===norm(p.Brand_ID)),image=clean(p.Image_URL),available=truthy(p.In_Stock);
+    const title=p.Phone_Name||p.Title||p.Model_Name||modelName||"Phone";
+    return '<article class="product-card"><div class="product-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(title)+'" loading="lazy">':'<span class="product-placeholder">▣</span>')+'<span class="stock-tag">'+(available?"AVAILABLE":"CHECK AVAILABILITY")+'</span></div><div class="product-info"><div class="product-brand">'+escapeHTML(brand?.Brand_Name||p.Brand_Name||p.Brand_ID||"Mobile")+'</div><h3>'+escapeHTML(title)+'</h3><div class="product-meta">'+escapeHTML([p.Storage,p.RAM,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+money(p.Price_NPR)+'</div><a class="product-ask" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("Hi Mobile Clinic, I am interested in "+title)+'" target="_blank" rel="noreferrer">ASK ABOUT THIS PHONE <span>↗</span></a></div></article>';
+  }).join("");
 }
 function resetSelect(select,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>';select.disabled=true}
 function showRepair(){const modelId=$("serviceModel").value,problemId=$("serviceProblem").value,p=problems.find(x=>x.Problem_ID===problemId&&x.Model_ID===modelId);if(!p){$("repairResult").className="repair-result empty-result";$("repairResult").innerHTML='<span class="result-spark">✳</span><p>Select your brand, model and problem to see repair details.</p>';return}const charge=p.Min_Charge_NPR||p.Max_Charge_NPR?(p.Min_Charge_NPR&&p.Max_Charge_NPR&&p.Min_Charge_NPR!==p.Max_Charge_NPR?money(p.Min_Charge_NPR)+" – "+money(p.Max_Charge_NPR):money(p.Min_Charge_NPR||p.Max_Charge_NPR)):"Contact for quote",model=models.find(m=>m.Model_ID===modelId),message="Hi Mobile Clinic, I need help with "+(model?.Model_Name||modelId)+" — "+p.Problem_Name+". Please confirm the estimate.";$("repairResult").className="repair-result";$("repairResult").innerHTML='<div class="repair-detail"><div><small>PROBLEM & SOLUTION</small><b>'+escapeHTML(p.Problem_Name)+'</b><p class="solution-copy">'+escapeHTML(p.Solution_Description||"Our technician will inspect your device and recommend the right repair.")+'</p></div><div><small>ESTIMATED TIME</small><b>'+escapeHTML(p.Estimated_Time||"Confirm at shop")+'</b></div><div><small>ESTIMATED CHARGE</small><b class="repair-price">'+escapeHTML(charge)+'</b></div><a href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noreferrer">ASK / BOOK ↗</a></div>'}
