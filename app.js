@@ -66,13 +66,13 @@ async function loadCatalogue(){
   if(!SHEET_ID){
     buildStarterDirectory();
     renderBrands();
-    phones=[];
+    phones=models.map(m=>({Brand_ID:m.Brand_ID,Model_ID:m.Model_ID,Title:m.Model_Name,In_Stock:"no",Condition:"Ask availability",Description:"Contact Mobile Clinic to confirm stock and price."}));
     renderPhones();
-    $("phoneNote").textContent="Live shop inventory is not connected yet. Ask us for today's available phones and prices.";
+    $("phoneNote").textContent="Model directory shown for reference. Actual stock and prices must be confirmed with Mobile Clinic.";
     return;
   }
   try{[brands,models,phones,problems]=await Promise.all(["Brands","Models","Phones","Problems"].map(readSheet));renderBrands();renderPhones()}
-  catch(error){buildStarterDirectory();renderBrands();phones=[];renderPhones();$("phoneNote").textContent="Live catalogue is temporarily unavailable. Showing the model and repair directory; contact us to confirm stock and quotes."}
+  catch(error){buildStarterDirectory();renderBrands();phones=models.map(m=>({Brand_ID:m.Brand_ID,Model_ID:m.Model_ID,Title:m.Model_Name,In_Stock:"no",Condition:"Ask availability",Description:"Contact Mobile Clinic to confirm stock and price."}));renderPhones();$("phoneNote").textContent="Showing the model and repair directory; contact us to confirm stock and quotes."}
 }
 $("brandFilters").addEventListener("click",e=>{const b=e.target.closest("[data-brand]");if(!b)return;activeBrand=b.dataset.brand;document.querySelectorAll(".filter-pill").forEach(x=>x.classList.toggle("active",x===b));renderPhones()});
 $("phoneSearch").addEventListener("input",renderPhones);
