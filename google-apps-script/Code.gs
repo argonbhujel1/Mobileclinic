@@ -26,33 +26,14 @@ function doGet(e) {
     setupTabs_(ss);
     return json_({ ok: true, message: "Mobile Clinic tabs and headers are ready.", tabs: Object.keys(SHEET_HEADERS) });
   }
-  setupTabs_(ss);
+  // Setup is a one-time operation via ?action=setup. Do not seed sheets on every read.
   const data = {};
   CATALOG_TABS.forEach(name => {
     const sh = ss.getSheetByName(name);
     data[name] = sh ? rows_(sh) : [];
   });
 
-  // Sales catalogue: show only brands/models that have an active phone in stock.
-  const availablePhones = data.Phones.filter(p =>
-    String(p.Active).toLowerCase() === "yes" &&
-    String(p.In_Stock).toLowerCase() === "yes" &&
-    Number(p.Stock_Qty || 0) > 0
-  );
-  const availableBrandIds = new Set(availablePhones.map(p => String(p.Brand_ID)));
-  const availableModelIds = new Set(availablePhones.map(p => String(p.Model_ID)));
-
-  data.Brands = data.Brands.filter(b =>
-    String(b.Active).toLowerCase() === "yes" &&
-    availableBrandIds.has(String(b.Brand_ID))
-  );
-  data.Models = data.Models.filter(m =>
-    String(m.Active).toLowerCase() === "yes" &&
-    availableModelIds.has(String(m.Model_ID))
-  );
-
-  // Repair catalogue deliberately remains complete for every supported model.
-  // Do not filter Problems by current phone inventory.
+  // Keep all supported brands and models available for the repair finder.
   return json_({ ok: true, data: data });
 }
 
