@@ -13,15 +13,18 @@ async function readJsonResponse(response, label) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
   try {
     if (req.method === "GET") {
+      // Edge-cache catalogue reads. Serve stale data instantly while refreshing in the background.
+      res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+      res.setHeader("CDN-Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
       const upstream = await fetch(SCRIPT_URL, { redirect: "follow" });
       const data = await readJsonResponse(upstream, "Google Apps Script");
       if (!data || data.ok !== true || !data.data) return res.status(502).json({ ok: false, error: data.error || "Apps Script did not return catalogue data. Redeploy the latest Code.gs as a Web App." });
       return res.status(200).json(data);
     }
     if (req.method === "POST") {
+      res.setHeader("Cache-Control", "no-store");
       const payload = req.body || {};
       if (!["enquiry","repair_request","phone_enquiry","accessory_enquiry"].includes(payload.action)) return res.status(400).json({ ok: false, error: "Unsupported action." });
       const upstream = await fetch(SCRIPT_URL, {
