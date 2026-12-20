@@ -6,7 +6,7 @@
 const SHEET_HEADERS = {
   Brands: ["Brand_ID", "Brand_Name", "Active"],
   Models: ["Model_ID", "Brand_ID", "Model_Name", "Active"],
-  Phones: ["Phone_ID", "Brand_ID", "Model_ID", "Title", "Price_NPR", "Storage", "RAM", "Condition", "Image_URL", "In_Stock", "Active"],
+  Phones: ["Phone_ID", "Brand_ID", "Model_ID", "Title", "Price_NPR", "Storage", "RAM", "Condition", "Image_URL", "In_Stock", "Active", "Stock_Qty"],
   Problems: ["Problem_ID", "Model_ID", "Problem_Name", "Solution_Description", "Estimated_Time", "Min_Charge_NPR", "Max_Charge_NPR", "Active"],
   Enquiries: ["Timestamp", "Name", "Phone", "Enquiry_Type", "Message", "Source"],
   "Repair Requests": ["Timestamp","Request_ID","Name","Phone","Brand","Model","Problem","Description","Photo_Links","Estimated_Time","Estimated_Charge","Status","Source"],
@@ -147,6 +147,10 @@ function setupTab_(ss, name) {
   if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, SHEET_HEADERS[name].length).setValues([SHEET_HEADERS[name]]);
     sh.setFrozenRows(1);
+  } else {
+    const existing = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getDisplayValues()[0].map(v => String(v).trim());
+    const missing = SHEET_HEADERS[name].filter(h => !existing.includes(h));
+    if (missing.length) sh.getRange(1, existing.length + 1, 1, missing.length).setValues([missing]);
   }
 }
 function seedTab_(ss, name, rows) {
