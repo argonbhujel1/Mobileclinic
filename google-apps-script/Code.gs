@@ -26,6 +26,7 @@ function doGet(e) {
     setupTabs_(ss);
     return json_({ ok: true, message: "Mobile Clinic tabs and headers are ready.", tabs: Object.keys(SHEET_HEADERS) });
   }
+  setupTabs_(ss);
   const data = {};
   CATALOG_TABS.forEach(name => {
     const sh = ss.getSheetByName(name);
