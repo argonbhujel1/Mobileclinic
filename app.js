@@ -46,16 +46,13 @@ function initBrandSelects() {
   options($("serviceBrand"),brands,"Brand_ID","Brand_Name","Select brand");
 }
 function renderPhones() {
-  const grid=$("phoneGrid"), modelId=$("phoneModel")?.value;
+  const grid=$("phoneGrid");
   if(!grid) return;
-  if(!modelId){grid.innerHTML='<div class="empty-catalog">Choose a brand and model to explore listed phones.</div>';return;}
-  const model=catalog.Models.find(m=>norm(m.Model_ID)===norm(modelId));
-  const rows=catalog.Phones.filter(p=>active(p.Active) && (
-    norm(p.Model_ID)===norm(modelId) ||
-    norm(p.Model_Name||p.Model||p.Title||p.Phone_Name)===norm(model?.Model_Name)
-  ));
-  if(!rows.length){grid.innerHTML='<div class="empty-catalog">No product has been listed for this model yet. Please check back soon.</div>';return;}
+  // Display every active phone currently in stock. No brand/model dropdowns.
+  const rows=catalog.Phones.filter(p=>active(p.Active) && available(p));
+  if(!rows.length){grid.innerHTML='<div class="empty-catalog">No phones are currently listed in stock. Please check back soon.</div>';return;}
   grid.innerHTML=rows.map(p=>{
+    const model=catalog.Models.find(m=>norm(m.Model_ID)===norm(p.Model_ID));
     const title=p.Title||p.Phone_Name||p.Product_Name||model?.Model_Name||"Mobile phone";
     const stock=available(p);
     return '<article class="product-card"><div class="product-image">'+(p.Image_URL?'<img src="'+esc(p.Image_URL)+'" alt="'+esc(title)+'" loading="lazy">':'<div class="product-placeholder">MOBILE CLINIC</div>')+'<span class="stock-tag">'+(stock?"IN STOCK":"OUT OF STOCK")+'</span></div><div class="product-info"><div class="product-brand">'+esc(p.Brand_Name||catalog.Brands.find(b=>norm(b.Brand_ID)===norm(p.Brand_ID))?.Brand_Name||"Mobile")+'</div><h3>'+esc(title)+'</h3><div class="product-meta">'+esc([p.RAM,p.Storage,p.Condition].filter(Boolean).join(" · "))+'</div><div class="product-price">'+price(p.Price_NPR)+'</div><div class="catalog-actions"><button type="button" class="product-ask" data-display-phone="'+esc(p.Phone_ID||p.Product_ID||p.Model_ID||title)+'">DISPLAY</button><button type="button" class="product-ask product-ask-primary" data-phone-enquiry="'+esc(p.Phone_ID||p.Product_ID||p.Model_ID||title)+'">KNOW MORE ↗</button></div></div></article>';
@@ -203,8 +200,7 @@ async function init() {
   setupNavigation();injectModal();bindCatalogActions();bindPhoneFilters();renderRepairFinder();bindGeneralEnquiry();
   try{
     await loadSheets();initBrandSelects();
-    const phoneBrand=$("phoneBrand"),phoneModel=$("phoneModel");
-    if(phoneBrand&&phoneModel){options(phoneModel,catalog.Models.filter(m=>active(m.Active)&&norm(m.Brand_ID)===norm(phoneBrand.value)),"Model_ID","Model_Name","Select model");renderPhones();}
+    renderPhones();
     renderAccessories();loadTeam();
     if($("phoneNote"))$("phoneNote").textContent="Prices and stock are managed by Mobile Clinic through Google Sheets.";
   }catch(err){
