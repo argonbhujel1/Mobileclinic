@@ -28,7 +28,7 @@ async function api(payload) {
   return data;
 }
 async function loadSheets() {
-  const response = await fetch("/api/sheets?_=" + Date.now(), {cache:"no-store"});
+  const response = await fetch("/api/sheets", {cache:"default"});
   const result = await response.json();
   if (!response.ok || result.ok !== true) throw new Error(result.error || "Google Sheets could not be reached.");
   catalog = {...catalog,...(result.data || {})};
