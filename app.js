@@ -213,4 +213,4 @@ async function init() {
   }
 }
 document.addEventListener("DOMContentLoaded",init);
-setInterval(()=>{if(!document.hidden)loadSheets().then(()=>{initBrandSelects();renderAccessories();renderPhones();}).catch(()=>{});},60000);
+setInterval(()=>{if(!document.hidden)loadSheets().then(()=>{renderAccessories();renderPhones();}).catch(()=>{});},60000);
