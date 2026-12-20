@@ -126,3 +126,38 @@ body{font-size:16px;font-weight:500}
 .team-empty b{display:block;color:#17263a;font-size:17px}.team-empty p{font-size:13px;margin:8px 0 0}
 @media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team-photo{height:230px}}
 @media(max-width:650px){.team-section{padding:70px 6%}.team-heading{display:block;margin-bottom:28px}.team-heading>p{margin-top:18px;font-size:14px}.team-grid{gap:12px}.team-photo{height:165px}.team-info{padding:14px}.team-info h3{font-size:16px}.team-role{font-size:9px}.team-info p{font-size:12px}}
+
+/* Product actions and customer enquiry dialogs */
+.catalog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.catalog-actions .product-ask{flex:1;min-width:0;cursor:pointer;text-align:center;background:#f1f4ed;color:#142238;border:1px solid #dfe6d8;border-radius:4px;padding:11px 9px;font:800 10px var(--font);letter-spacing:.07em}
+.catalog-actions .product-ask-primary{background:#142238;color:#fff;border-color:#142238}
+.product-placeholder,.accessory-product-image{display:grid;place-items:center;background:linear-gradient(135deg,#e8f1e4,#dce9f2);color:#72846b;font-size:12px;font-weight:800;letter-spacing:.12em;min-height:170px}
+.accessory-product-image{position:relative;min-height:190px}
+.accessory-product-image img{display:block;width:100%;height:190px;object-fit:cover}
+.accessory-product-image .stock-tag{position:absolute;top:12px;left:12px}
+.accessory-price{font-size:15px;font-weight:800;color:#17263a;margin:0 0 12px}
+.mc-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:18px}
+.mc-modal.open{display:flex}
+.mc-modal-backdrop{position:absolute;inset:0;background:#07182ec9;backdrop-filter:blur(4px)}
+.mc-modal-panel{position:relative;width:min(540px,100%);max-height:min(90vh,850px);overflow:auto;background:#fff;border-radius:12px;padding:30px;box-shadow:0 25px 90px #0004;color:#142238}
+.mc-modal-close{position:absolute;right:15px;top:12px;border:0;background:#eef2eb;color:#142238;border-radius:50%;width:36px;height:36px;font-size:24px;cursor:pointer}
+.modal-kicker{font-size:10px;font-weight:800;letter-spacing:.16em;color:#79974f;margin:0 42px 10px 0}
+.mc-modal-panel h2{font:800 clamp(24px,5vw,34px) var(--display);letter-spacing:-.04em;line-height:1.15;margin:0 42px 12px 0}
+.mc-modal-panel>p{font-size:13px;color:#69766d;line-height:1.7}
+.modal-product-image{width:100%;max-height:240px;object-fit:contain;background:#f3f6f1;border-radius:8px;margin:12px 0}
+.modal-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.modal-detail-grid>div{padding:14px;background:#f5f7f2;border-radius:7px}
+.modal-detail-grid small{display:block;font-size:9px;font-weight:800;letter-spacing:.12em;color:#778373;margin-bottom:6px}
+.modal-detail-grid b{font-size:15px}
+.modal-wide{width:100%;justify-content:center;margin-top:12px}
+.mc-form{display:grid;gap:14px;margin-top:20px}
+.mc-form label{display:grid;gap:7px;color:#4d5b50;font-size:11px;font-weight:800;letter-spacing:.06em}
+.mc-form input,.mc-form textarea{width:100%;border:1px solid #dce3d8;border-radius:6px;background:#fbfcfa;padding:13px;color:#17263a;font:500 14px var(--font);letter-spacing:0}
+.mc-form input:focus,.mc-form textarea:focus{outline:2px solid #b6d68b;border-color:#86a95c}
+.mc-form input[type=file]{font-size:12px}
+.mc-form-status,.field-hint{font-size:11px;color:#778276;line-height:1.6;margin:0}
+.mc-form-status.success{color:#287a42;font-weight:700}
+.field-hint{font-weight:500;letter-spacing:0}
+.repair-request-button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:#b7e36c;color:#142238;padding:13px 18px;font:800 11px var(--font);letter-spacing:.08em;cursor:pointer}
+body.modal-open{overflow:hidden}
+@media(max-width:600px){.mc-modal{padding:10px}.mc-modal-panel{padding:24px 18px;max-height:94vh}.accessory-product-image,.accessory-product-image img{min-height:135px;height:135px}.catalog-actions{gap:6px}.catalog-actions .product-ask{font-size:9px;padding:10px 5px}}
