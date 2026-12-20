@@ -9,9 +9,13 @@ const SHEET_HEADERS = {
   Phones: ["Phone_ID", "Brand_ID", "Model_ID", "Title", "Price_NPR", "Storage", "RAM", "Condition", "Image_URL", "In_Stock", "Active"],
   Problems: ["Problem_ID", "Model_ID", "Problem_Name", "Solution_Description", "Estimated_Time", "Min_Charge_NPR", "Max_Charge_NPR", "Active"],
   Enquiries: ["Timestamp", "Name", "Phone", "Enquiry_Type", "Message", "Source"],
+  "Repair Requests": ["Timestamp","Request_ID","Name","Phone","Brand","Model","Problem","Description","Photo_Links","Estimated_Time","Estimated_Charge","Status","Source"],
+  "Phone Enquiries": ["Timestamp","Name","Phone","Product_ID","Product_Name","Price_NPR","Message","Status","Source"],
+  Accessories: ["Accessory_ID","Category","Product_Name","Description","Price_NPR","Stock_Qty","Image_URL","Active"],
+  "Accessory Enquiries": ["Timestamp","Name","Phone","Accessory_ID","Product_Name","Price_NPR","Message","Status","Source"],
   Team: ["Team_ID", "Name", "Role", "Photo_URL", "Bio", "Display_Order", "Active"]
 };
-const CATALOG_TABS = ["Brands", "Models", "Phones", "Problems", "Team"];
+const CATALOG_TABS = ["Brands", "Models", "Phones", "Problems", "Accessories", "Team"];
 const SPREADSHEET_ID = "1DEWQ8MJW4BuJ19cywn54gWsOhMveri_tBRB-8VfPLY0";
 
 function doGet(e) {
@@ -33,25 +37,60 @@ function doGet(e) {
 function doPost(e) {
   try {
     const payload = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-    if (payload.action !== "enquiry") return json_({ ok: false, error: "Unsupported action" });
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    setupTab_(ss, "Enquiries");
-    const sh = ss.getSheetByName("Enquiries");
+    const action = String(payload.action || "");
     const lock = LockService.getScriptLock();
-    lock.waitLock(10000);
+    lock.waitLock(20000);
     try {
-      sh.appendRow([new Date(), safe_(payload.name), safe_(payload.phone), safe_(payload.type), safe_(payload.message), "Website"]);
-      SpreadsheetApp.flush();
+      if (action === "enquiry") {
+        setupTab_(ss, "Enquiries");
+        const sh = ss.getSheetByName("Enquiries");
+        sh.appendRow([new Date(),safe_(payload.name),safe_(payload.phone),safe_(payload.type),safe_(payload.message),"Website"]);
+        SpreadsheetApp.flush();
+        return json_({ok:true,savedTo:"Enquiries",row:sh.getLastRow()});
+      }
+      if (action === "repair_request" || action === "phone_enquiry" || action === "accessory_enquiry") {
+        const tab = action === "repair_request" ? "Repair Requests" : action === "phone_enquiry" ? "Phone Enquiries" : "Accessory Enquiries";
+        setupTab_(ss, tab);
+        const sh = ss.getSheetByName(tab);
+        let photoLinks = [];
+        if (action === "repair_request" && Array.isArray(payload.photos)) {
+          const folder = getOrCreateUploadFolder_();
+          payload.photos.slice(0,2).forEach((photo, index) => {
+            if (!photo || !photo.data || !photo.mimeType) return;
+            const bytes = Utilities.base64Decode(String(photo.data).split(",").pop());
+            const blob = Utilities.newBlob(bytes, photo.mimeType, "repair-" + Date.now() + "-" + (index+1) + ".jpg");
+            const file = folder.createFile(blob);
+            file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+            photoLinks.push(file.getUrl());
+          });
+        }
+        if (action === "repair_request") {
+          const id = "MC-" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMdd-HHmmss");
+          sh.appendRow([new Date(),id,safe_(payload.name),safe_(payload.phone),safe_(payload.brand),safe_(payload.model),safe_(payload.problem),safe_(payload.description),photoLinks.join("\n"),safe_(payload.estimatedTime),safe_(payload.estimatedCharge),"New","Website"]);
+        } else if (action === "phone_enquiry") {
+          sh.appendRow([new Date(),safe_(payload.name),safe_(payload.phone),safe_(payload.productId),safe_(payload.productName),safe_(payload.price),safe_(payload.message),"New","Website"]);
+        } else {
+          sh.appendRow([new Date(),safe_(payload.name),safe_(payload.phone),safe_(payload.productId),safe_(payload.productName),safe_(payload.price),safe_(payload.message),"New","Website"]);
+        }
+        SpreadsheetApp.flush();
+        return json_({ok:true,savedTo:tab,row:sh.getLastRow(),photoLinks:photoLinks});
+      }
+      return json_({ok:false,error:"Unsupported action"});
     } finally {
       lock.releaseLock();
     }
-    return json_({ ok: true, savedTo: "Enquiries", spreadsheet: ss.getName(), row: sh.getLastRow() });
   } catch (err) {
     console.error("Mobile Clinic Sheets POST failed:", err);
     return json_({ ok: false, error: String(err && err.message ? err.message : err) });
   }
 }
 
+function getOrCreateUploadFolder_() {
+  const name = "Mobile Clinic Repair Photos";
+  const folders = DriveApp.getFoldersByName(name);
+  return folders.hasNext() ? folders.next() : DriveApp.createFolder(name);
+}
 const STARTER_BRANDS = [
   ["apple","Apple"],["samsung","Samsung"],["redmi","Xiaomi / Redmi"],["poco","POCO"],["oppo","OPPO"],["vivo","vivo"],["realme","realme"],["oneplus","OnePlus"],["google","Google Pixel"],["tecno","TECNO"],["infinix","Infinix"],["motorola","Motorola"],["nokia","Nokia"]
 ];
