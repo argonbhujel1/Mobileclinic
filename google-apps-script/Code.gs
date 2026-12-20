@@ -112,17 +112,29 @@ const STARTER_MODELS = {
   nokia:["G42 5G","G22","C32","C22","C21 Plus"]
 };
 const STARTER_REPAIRS = [
-  ["display","Screen / display damaged","Screen inspection and compatible display replacement.","1–3 hours",1800,18000],
-  ["battery","Battery drains fast / swollen","Battery health check and battery replacement if required.","1–2 hours",1200,6500],
-  ["charging","Not charging / loose charging port","Check cable, charging board and port; clean or replace faulty part.","1–3 hours",500,4500],
-  ["water","Water or liquid damage","Power-off inspection, internal cleaning and board diagnostics. Recovery is not guaranteed.","Same day–2 days",800,8000],
-  ["speaker","Speaker has no sound","Audio diagnostics and speaker mesh cleaning or module replacement.","1–2 hours",500,3500],
-  ["mic","Microphone not working","Microphone and sub-board diagnostics, cleaning or replacement.","1–2 hours",500,3000],
-  ["camera","Camera blurry / not opening","Camera lens and module inspection; replace faulty camera if needed.","1–2 hours",800,7000],
-  ["software","Hanging / bootloop / software issue","Software diagnostics, supported update or system recovery. Data may be affected; confirm before service.","1–4 hours",500,2500],
-  ["network","SIM / network / Wi-Fi issue","SIM, antenna and network diagnostics; hardware repair only if needed.","1–3 hours",500,5000],
-  ["buttons","Power or volume button not working","Button flex and switch inspection, cleaning or replacement.","1–2 hours",500,3000],
-  ["backglass","Back glass / body damaged","Frame and back-cover inspection and replacement where parts are available.","2–4 hours",1500,8000]
+  ["display","Screen / display damaged","Screen inspection and compatible display replacement.","1–3 hours","",""],
+  ["battery","Battery drains fast / swollen","Battery health check and battery replacement if required.","1–2 hours","",""],
+  ["charging","Not charging / loose charging port","Check cable, charging board and port; clean or replace faulty part.","1–3 hours","",""],
+  ["water","Water or liquid damage","Power-off inspection, internal cleaning and board diagnostics. Recovery is not guaranteed.","Same day–2 days","",""],
+  ["speaker","Speaker has no sound","Audio diagnostics and speaker mesh cleaning or module replacement.","1–2 hours","",""],
+  ["mic","Microphone not working","Microphone and sub-board diagnostics, cleaning or replacement.","1–2 hours","",""],
+  ["camera","Camera blurry / not opening","Camera lens and module inspection; replace faulty camera if needed.","1–2 hours","",""],
+  ["software","Hanging / bootloop / software issue","Software diagnostics, supported update or system recovery. Data may be affected; confirm before service.","1–4 hours","",""],
+  ["network","SIM / network / Wi-Fi issue","SIM, antenna and network diagnostics; hardware repair only if needed.","1–3 hours","",""],
+  ["buttons","Power or volume button not working","Button flex and switch inspection, cleaning or replacement.","1–2 hours","",""],
+  ["backglass","Back glass / body damaged","Frame and back-cover inspection and replacement where parts are available.","2–4 hours","",""]
+];
+const STARTER_ACCESSORIES = [
+  ["acc-case","Protection","Phone cases","Cases for popular phone models.",""],
+  ["acc-glass","Protection","Tempered glass","Screen protection for supported phone models.",""],
+  ["acc-protector","Protection","Screen protectors","Screen and camera protectors.",""],
+  ["acc-charger","Power","Chargers & adapters","USB wall chargers and power adapters.",""],
+  ["acc-cable","Connectivity","USB cables","Charging and data cables.",""],
+  ["acc-earbuds","Audio","Earphones & earbuds","Wired earphones and wireless earbuds.",""],
+  ["acc-headphones","Audio","Headphones","Headphones and audio accessories.",""],
+  ["acc-powerbank","Power","Power banks","Portable charging solutions.",""],
+  ["acc-holder","Utility","Stands & holders","Phone stands, holders and mounts.",""],
+  ["acc-memory","Storage","Memory cards","Memory cards and storage accessories.",""]
 ];
 
 function setupTabs_(ss) {
@@ -130,17 +142,21 @@ function setupTabs_(ss) {
   seedTab_(ss, "Brands", STARTER_BRANDS.map(([Brand_ID, Brand_Name]) => [Brand_ID, Brand_Name, "yes"]));
   const modelRows = [];
   const problemRows = [];
+  const phoneRows = [];
   Object.keys(STARTER_MODELS).forEach(brandId => {
     STARTER_MODELS[brandId].forEach((modelName, index) => {
       const modelId = brandId + "-" + (index + 1);
       modelRows.push([modelId, brandId, modelName, "yes"]);
+      phoneRows.push(["starter-" + modelId, brandId, modelId, modelName, "", "", "", "", "", "no", "yes", 0]);
       STARTER_REPAIRS.forEach(([id, problem, solution, time, min, max]) => {
         problemRows.push([modelId + "-" + id, modelId, problem, solution, time, min, max, "yes"]);
       });
     });
   });
   seedTab_(ss, "Models", modelRows);
+  seedTab_(ss, "Phones", phoneRows);
   seedTab_(ss, "Problems", problemRows);
+  seedTab_(ss, "Accessories", STARTER_ACCESSORIES.map(([id, category, name, description, price]) => [id, category, name, description, price, 0, "", "yes"]));
 }
 function setupTab_(ss, name) {
   let sh = ss.getSheetByName(name);
@@ -156,8 +172,14 @@ function setupTab_(ss, name) {
 }
 function seedTab_(ss, name, rows) {
   const sh = ss.getSheetByName(name);
-  if (sh && sh.getLastRow() <= 1 && rows.length) {
-    sh.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
+  if (!sh || !rows.length) return;
+  const lastRow = sh.getLastRow();
+  const existingIds = lastRow > 1
+    ? new Set(sh.getRange(2, 1, lastRow - 1, 1).getDisplayValues().flat().map(v => String(v).trim()).filter(Boolean))
+    : new Set();
+  const missing = rows.filter(row => !existingIds.has(String(row[0]).trim()));
+  if (missing.length) {
+    sh.getRange(sh.getLastRow() + 1, 1, missing.length, missing[0].length).setValues(missing);
   }
 }
 function rows_(sh) {
