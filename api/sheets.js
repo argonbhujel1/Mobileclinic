@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
     }
     if (req.method === "POST") {
       const payload = req.body || {};
-      if (payload.action !== "enquiry") return res.status(400).json({ ok: false, error: "Unsupported action." });
+      if (!["enquiry","repair_request","phone_enquiry","accessory_enquiry"].includes(payload.action)) return res.status(400).json({ ok: false, error: "Unsupported action." });
       const upstream = await fetch(SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
