@@ -97,7 +97,7 @@ const STARTER_BRANDS = [
   ["apple","Apple"],["samsung","Samsung"],["redmi","Xiaomi / Redmi"],["poco","POCO"],["oppo","OPPO"],["vivo","vivo"],["realme","realme"],["oneplus","OnePlus"],["google","Google Pixel"],["tecno","TECNO"],["infinix","Infinix"],["motorola","Motorola"],["nokia","Nokia"]
 ];
 const STARTER_MODELS = {
-  apple:["iPhone 16 Pro Max","iPhone 16 Pro","iPhone 16","iPhone 15 Pro Max","iPhone 15 Pro","iPhone 15","iPhone 14 Pro Max","iPhone 14 Pro","iPhone 14","iPhone 13 Pro Max","iPhone 13 Pro","iPhone 13","iPhone 12","iPhone 11","iPhone XR","iPhone XS Max","iPhone X","iPhone 8 Plus"],
+  apple:["iPhone 16 Pro Max","iPhone 16 Pro","iPhone 16","iPhone 15 Pro Max","iPhone 15 Pro","iPhone 15","iPhone 14 Pro Max","iPhone 14 Pro","iPhone 14","iPhone 13 Pro Max","iPhone 13 Pro","iPhone 13","iPhone 12","iPhone 11","iPhone XR","iPhone XS Max","iPhone X","iPhone 8 Plus","iPhone 17 Pro Max","iPhone 15 Plus"],
   samsung:["Galaxy S25 Ultra","Galaxy S24 Ultra","Galaxy S23 Ultra","Galaxy S22 Ultra","Galaxy S21 FE","Galaxy A56","Galaxy A55","Galaxy A54","Galaxy A35","Galaxy A25","Galaxy A15","Galaxy A14","Galaxy A05s","Galaxy A04s","Galaxy A20s","Galaxy M35","Galaxy M14","Galaxy Z Flip"],
   redmi:["Xiaomi 14","Xiaomi 13T Pro","Redmi Note 14 Pro+","Redmi Note 14 Pro","Redmi Note 13 Pro+","Redmi Note 13 Pro","Redmi Note 13","Redmi Note 12","Redmi 13C","Redmi 12","Redmi 10","Redmi 9A","Redmi A3"],
   poco:["POCO F6","POCO X6 Pro","POCO X6","POCO M6 Pro","POCO M5","POCO C65"],
@@ -130,11 +130,26 @@ const STARTER_ACCESSORIES = [
   ["acc-protector","Protection","Screen protectors","Screen and camera protectors.",""],
   ["acc-charger","Power","Chargers & adapters","USB wall chargers and power adapters.",""],
   ["acc-cable","Connectivity","USB cables","Charging and data cables.",""],
-  ["acc-earbuds","Audio","Earphones & earbuds","Wired earphones and wireless earbuds.",""],
+  ["acc-earphones-1","Audio","Earphones — Type 1","Wired earphone option 1.",""],
+  ["acc-earphones-2","Audio","Earphones — Type 2","Wired earphone option 2.",""],
+  ["acc-earphones-3","Audio","Earphones — Type 3","Wired earphone option 3.",""],
+  ["acc-earbuds","Audio","Earbuds","Wireless earbuds.",""],
   ["acc-headphones","Audio","Headphones","Headphones and audio accessories.",""],
   ["acc-powerbank","Power","Power banks","Portable charging solutions.",""],
   ["acc-holder","Utility","Stands & holders","Phone stands, holders and mounts.",""],
   ["acc-memory","Storage","Memory cards","Memory cards and storage accessories.",""]
+];
+
+
+const ACTUAL_PHONE_STOCK = [
+  ["mc-iphone16pm-256","apple","apple-1","iPhone 16 Pro Max — 256GB | Battery Health 88%","145000","256GB","","Used — BH 88%","", "yes","yes",1],
+  ["mc-iphone17pm","apple","apple-19","iPhone 17 Pro Max | Battery Health 100% | 21 Cycle Count | 29 Days Used","200000","","","Used — 100% BH, 21 cycles, 29 days used","", "yes","yes",1],
+  ["mc-iphone15pm-256","apple","apple-4","iPhone 15 Pro Max — 256GB | Genuine display changed","","256GB","","Used — genuine display changed","", "yes","yes",1],
+  ["mc-iphone15plus","apple","apple-20","iPhone 15 Plus | Back panel changed","85000","","","Used — back panel changed","", "yes","yes",1],
+  ["mc-iphone12pm","apple","apple-9","iPhone 12 Pro Max | Battery changed","45000","","","Used — battery changed","", "yes","yes",1],
+  ["mc-iphone12pro","apple","apple-8","iPhone 12 Pro | Non-open set","49000","","","Non-open set","", "yes","yes",1],
+  ["mc-iphone12","apple","apple-9","iPhone 12 | Display changed, battery serviced","","","","Used — display changed, battery serviced","", "yes","yes",1],
+  ["mc-iphonexr","apple","apple-15","iPhone XR | Non-open set","25000","","","Non-open set","", "yes","yes",1]
 ];
 
 function setupTabs_(ss) {
@@ -154,7 +169,8 @@ function setupTabs_(ss) {
     });
   });
   seedTab_(ss, "Models", modelRows);
-  seedTab_(ss, "Phones", phoneRows);
+  seedTab_(ss, "Phones", phoneRows.filter(row => false));
+  seedTab_(ss, "Phones", ACTUAL_PHONE_STOCK);
   seedTab_(ss, "Problems", problemRows);
   seedTab_(ss, "Accessories", STARTER_ACCESSORIES.map(([id, category, name, description, price]) => [id, category, name, description, price, 0, "", "yes"]));
 }
