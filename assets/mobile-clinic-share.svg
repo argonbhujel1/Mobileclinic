@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101b2b"/><stop offset="1" stop-color="#233d51"/></linearGradient>
+ <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d5ed87"/><stop offset="1" stop-color="#91b85d"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="28"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="930" cy="315" r="230" fill="#a6ca69" opacity=".13" filter="url(#shadow)"/>
+<circle cx="930" cy="315" r="190" fill="none" stroke="#a6ca69" stroke-opacity=".22" stroke-width="2"/>
+<rect x="850" y="95" width="205" height="410" rx="38" fill="#0b111b" stroke="#d7e3d2" stroke-width="5" transform="rotate(9 950 300)"/>
+<rect x="868" y="124" width="169" height="350" rx="25" fill="#e8eee5" transform="rotate(9 950 300)"/>
+<rect x="923" y="145" width="58" height="8" rx="4" fill="#253547" transform="rotate(9 950 300)"/>
+<circle cx="953" cy="444" r="7" fill="#9dbb72"/>
+<text x="82" y="145" fill="#c6e58a" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="7">URLABARI · MORANG</text>
+<text x="78" y="285" fill="#ffffff" font-family="Arial,sans-serif" font-size="92" font-weight="800" letter-spacing="-4">mobile</text>
+<text x="78" y="385" fill="url(#lime)" font-family="Arial,sans-serif" font-size="92" font-weight="800" letter-spacing="-4">clinic.</text>
+<text x="84" y="455" fill="#dce5e7" font-family="Arial,sans-serif" font-size="29">PHONES  ·  REPAIRS  ·  ACCESSORIES</text>
+<rect x="82" y="505" width="270" height="5" rx="3" fill="#a6ca69"/>
+<text x="82" y="565" fill="#aab9c3" font-family="Arial,sans-serif" font-size="21">Your phone. Our priority.</text>
+</svg>
