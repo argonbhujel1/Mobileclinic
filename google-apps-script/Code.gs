@@ -39,7 +39,8 @@ function doPost(e) {
   try {
     const payload = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const action = String(payload.action || "");
+    const rawAction = String(payload.action || payload.type || "").trim().toLowerCase();
+    const action = ({ repair: "repair_request", repairrequest: "repair_request", "repair-request": "repair_request", phone: "phone_enquiry", phoneenquiry: "phone_enquiry", "phone-enquiry": "phone_enquiry", accessory: "accessory_enquiry", accessoryenquiry: "accessory_enquiry", "accessory-enquiry": "accessory_enquiry" })[rawAction] || rawAction;
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
@@ -77,7 +78,7 @@ function doPost(e) {
         SpreadsheetApp.flush();
         return json_({ok:true,savedTo:tab,row:sh.getLastRow(),photoLinks:photoLinks});
       }
-      return json_({ok:false,error:"Unsupported action"});
+      return json_({ok:false,error:"Unsupported action: " + (rawAction || "(missing)"), receivedAction: rawAction});
     } finally {
       lock.releaseLock();
     }
