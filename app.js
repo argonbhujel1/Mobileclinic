@@ -154,7 +154,7 @@ function openRepairForm() {
     const technicians=(catalog.Team||[]).filter(m=>active(m.Active)&&/technician|repair|engineer/i.test(m.Role||""));
     techSelect.innerHTML='<option value="">Any available technician</option>'+technicians.map(m=>'<option value="'+esc(m.Name)+'">'+esc(m.Name)+(m.Role?' — '+esc(m.Role):'')+'</option>').join("");
   }
-  $("getBookingLocation")?.addEventListener("click",()=>{
+  const requestBookingLocation=()=>{
     const locationStatus=$("bookingLocationStatus");
     if(!navigator.geolocation){locationStatus.textContent="Location is not supported by this browser. Enter your address manually.";return;}
     locationStatus.textContent="Requesting location permission…";
@@ -166,7 +166,10 @@ function openRepairForm() {
     },error=>{
       locationStatus.textContent=error.code===1?"Location permission denied. You can still enter your address manually.":"Could not get location. Please enter your address manually.";
     },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
-  });
+  };
+  $("getBookingLocation")?.addEventListener("click",requestBookingLocation);
+  // The booking form is opened by a customer click, so request GPS permission immediately.
+  requestBookingLocation();
   $("repairForm").addEventListener("submit",async e=>{
     e.preventDefault();const form=e.currentTarget,fd=new FormData(form),btn=form.querySelector("button[type=submit]"),status=$("mcFormStatus");btn.disabled=true;status.textContent="Submitting your booking…";
     try{
