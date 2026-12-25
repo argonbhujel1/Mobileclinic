@@ -148,6 +148,7 @@ async function imageToDataURL(file) {
 function openRepairForm() {
   if(!selectedRepair)return;
   openModal('<div class="modal-kicker">MOBILE CLINIC · SERVICE BOOKING</div><h2 id="mcModalTitle">Book a technician visit</h2><p>'+esc(selectedRepair.brand+" "+selectedRepair.model+" · "+selectedRepair.problem)+'</p><form id="repairForm" class="mc-form"><label>Full name<input name="name" required autocomplete="name" placeholder="Your name"></label><label>Phone number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX"></label><label>Service type<select name="serviceMode" required><option value="Home visit">Home visit — technician comes to you</option><option value="At Mobile Clinic">Visit Mobile Clinic</option></select></label><label>Service address / area<input name="address" required placeholder="Tole, landmark, Urlabari"></label><div class="location-row"><button type="button" class="button button-outline" id="getBookingLocation">Use my current location ↗</button><span id="bookingLocationStatus" class="field-hint" aria-live="polite">Allow location access to share your GPS location.</span></div><input type="hidden" name="latitude"><input type="hidden" name="longitude"><input type="hidden" name="mapsUrl"><label>Choose technician<select name="technician" id="bookingTechnician"><option value="">Any available technician</option></select></label><label>Preferred date<input name="preferredDate" type="date" min="'+new Date().toISOString().slice(0,10)+'" required></label><label>Preferred time<select name="preferredTime" required><option value="">Choose a time</option><option>Morning (9 AM–12 PM)</option><option>Afternoon (12 PM–3 PM)</option><option>Evening (3 PM–6 PM)</option></select></label><label>Additional details<textarea name="description" rows="3" placeholder="Describe the issue or access instructions"></textarea></label><label>Problem photos <span class="field-hint">(Optional · up to 2 images)</span><input type="file" name="photos" accept="image/*" multiple></label><p class="field-hint">Mobile Clinic assigns a technician after reviewing the repair. Home visits are confirmed based on the work and location.</p><button class="button button-lime modal-wide" type="submit">Confirm booking request ↗</button><p class="mc-form-status" id="mcFormStatus">You will receive a Booking ID after submission.</p></form>');
+  const bookingForm=$("repairForm");
   const techSelect=$("bookingTechnician");
   if(techSelect){
     const technicians=(catalog.Team||[]).filter(m=>active(m.Active)&&/technician|repair|engineer/i.test(m.Role||""));
@@ -159,8 +160,8 @@ function openRepairForm() {
     locationStatus.textContent="Requesting location permission…";
     navigator.geolocation.getCurrentPosition(position=>{
       const lat=position.coords.latitude,lon=position.coords.longitude;
-      form.elements.latitude.value=lat;form.elements.longitude.value=lon;
-      form.elements.mapsUrl.value="https://www.google.com/maps?q="+lat+","+lon;
+      bookingForm.elements.latitude.value=lat;bookingForm.elements.longitude.value=lon;
+      bookingForm.elements.mapsUrl.value="https://www.google.com/maps?q="+lat+","+lon;
       locationStatus.textContent="Location added ✓ ("+lat.toFixed(5)+", "+lon.toFixed(5)+")";
     },error=>{
       locationStatus.textContent=error.code===1?"Location permission denied. You can still enter your address manually.":"Could not get location. Please enter your address manually.";
