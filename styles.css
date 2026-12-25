@@ -161,3 +161,20 @@ body{font-size:16px;font-weight:500}
 .repair-request-button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:#b7e36c;color:#142238;padding:13px 18px;font:800 11px var(--font);letter-spacing:.08em;cursor:pointer}
 body.modal-open{overflow:hidden}
 @media(max-width:600px){.mc-modal{padding:10px}.mc-modal-panel{padding:24px 18px;max-height:94vh}.accessory-product-image,.accessory-product-image img{min-height:135px;height:135px}.catalog-actions{gap:6px}.catalog-actions .product-ask{font-size:9px;padding:10px 5px}}
+
+
+/* Customer booking and status tracker */
+.booking-tracker{display:grid;grid-template-columns:1fr minmax(280px,.8fr);gap:36px;align-items:center;padding:72px max(6vw,24px);background:#111d2d;color:#fff}
+.booking-tracker h2{font-family:Manrope,sans-serif;font-size:clamp(2rem,4vw,3.3rem);line-height:1.08;margin:16px 0}
+.booking-tracker h2 span{color:#c7f36b}
+.booking-tracker>div>p{color:#b8c3d0;max-width:460px;line-height:1.7}
+.booking-tracker .mc-form{background:#fff;color:#152236;padding:24px;border-radius:18px}
+.booking-tracker .mc-form label{display:grid;gap:8px;font-weight:700;font-size:.82rem;margin-bottom:14px}
+.booking-tracker .mc-form input{width:100%;padding:13px;border:1px solid #d8dee7;border-radius:9px;font:inherit}
+.booking-tracker .mc-form button{width:100%}
+#bookingTrackStatus{margin:12px 0 0;line-height:1.5;color:#334155}
+.booking-status-card{padding:16px;border:1px solid #dce4eb;border-radius:12px;background:#f7fafc}
+.booking-status-card small{font-weight:800;letter-spacing:.08em;color:#64748b}
+.booking-status-card h3{font-size:1.3rem;margin:8px 0;color:#17283d}
+.booking-status-card p{font-size:.9rem;margin:7px 0}
+@media(max-width:720px){.booking-tracker{grid-template-columns:1fr;padding:48px 22px;gap:20px}}
