@@ -15,6 +15,13 @@ async function readJsonResponse(response, label) {
 module.exports = async function handler(req, res) {
   try {
     if (req.method === "GET") {
+      if (req.query && req.query.action === "booking") {
+        const id = String(req.query.id || "").trim();
+        if (!/^MC-[A-Z0-9-]{8,40}$/i.test(id)) return res.status(400).json({ok:false,error:"Enter a valid Booking ID."});
+        const upstream = await fetch(SCRIPT_URL + "?action=booking&id=" + encodeURIComponent(id), {redirect:"follow"});
+        const data = await readJsonResponse(upstream, "Booking lookup");
+        return res.status(data.ok ? 200 : 404).json(data);
+      }
       // Edge-cache catalogue reads. Serve stale data instantly while refreshing in the background.
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
       res.setHeader("CDN-Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
@@ -26,7 +33,7 @@ module.exports = async function handler(req, res) {
     if (req.method === "POST") {
       res.setHeader("Cache-Control", "no-store");
       const payload = req.body || {};
-      if (!["enquiry","repair_request","phone_enquiry","accessory_enquiry"].includes(payload.action)) return res.status(400).json({ ok: false, error: "Unsupported action." });
+      if (!["enquiry","repair_request","booking_request","phone_enquiry","accessory_enquiry"].includes(payload.action)) return res.status(400).json({ ok: false, error: "Unsupported action." });
       const upstream = await fetch(SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
