@@ -10,7 +10,7 @@ const SHEET_HEADERS = {
   Problems: ["Problem_ID", "Model_ID", "Problem_Name", "Solution_Description", "Estimated_Time", "Min_Charge_NPR", "Max_Charge_NPR", "Active"],
   Enquiries: ["Timestamp", "Name", "Phone", "Enquiry_Type", "Message", "Source"],
   "Repair Requests": ["Timestamp","Request_ID","Name","Phone","Brand","Model","Problem","Description","Photo_Links","Estimated_Time","Estimated_Charge","Status","Source"],
-  "Bookings": ["Timestamp","Booking_ID","Name","Phone","Brand","Model","Problem","Description","Photo_Links","Estimated_Time","Estimated_Charge","Service_Mode","Address","Preferred_Date","Preferred_Time","Technician","Technician_Phone","Status","Status_Note","Source"],
+  "Bookings": ["Timestamp","Booking_ID","Name","Phone","Brand","Model","Problem","Description","Photo_Links","Estimated_Time","Estimated_Charge","Service_Mode","Address","Preferred_Date","Preferred_Time","Technician","Technician_Phone","Status","Status_Note","Source","Latitude","Longitude","Maps_URL"],
   "Phone Enquiries": ["Timestamp","Name","Phone","Product_ID","Product_Name","Price_NPR","Message","Status","Source"],
   Accessories: ["Accessory_ID","Category","Product_Name","Description","Price_NPR","Stock_Qty","Image_URL","Active"],
   "Accessory Enquiries": ["Timestamp","Name","Phone","Accessory_ID","Product_Name","Price_NPR","Message","Status","Source"],
@@ -79,7 +79,18 @@ function doPost(e) {
         }
         if (action === "booking_request") {
           const id = "MC-" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMdd-HHmmss") + "-" + Math.floor(100 + Math.random()*900);
-          sh.appendRow([new Date(),id,safe_(payload.name),safe_(payload.phone),safe_(payload.brand),safe_(payload.model),safe_(payload.problem),safe_(payload.description),photoLinks.join("\n"),safe_(payload.estimatedTime),safe_(payload.estimatedCharge),safe_(payload.serviceMode),safe_(payload.address),safe_(payload.preferredDate),safe_(payload.preferredTime),"","","Pending","Your request has been received. Our team will confirm shortly.","Website"]);
+          appendObjectRow_(sh,{
+            Timestamp:new Date(),Booking_ID:id,Name:safe_(payload.name),Phone:safe_(payload.phone),
+            Brand:safe_(payload.brand),Model:safe_(payload.model),Problem:safe_(payload.problem),
+            Description:safe_(payload.description),Photo_Links:photoLinks.join("\n"),
+            Estimated_Time:safe_(payload.estimatedTime),Estimated_Charge:safe_(payload.estimatedCharge),
+            Service_Mode:safe_(payload.serviceMode),Address:safe_(payload.address),
+            Preferred_Date:safe_(payload.preferredDate),Preferred_Time:safe_(payload.preferredTime),
+            Technician:safe_(payload.technician),Technician_Phone:"",Status:"Pending",
+            Status_Note:"Your request has been received. Our team will confirm shortly.",Source:"Website",
+            Latitude:safe_(payload.latitude),Longitude:safe_(payload.longitude),Maps_URL:safe_(payload.mapsUrl)
+          });
+          applyBookingValidations_(ss,sh);
           SpreadsheetApp.flush();
           return json_({ok:true,savedTo:tab,row:sh.getLastRow(),bookingId:id,photoLinks:photoLinks});
         } else if (action === "repair_request") {
@@ -100,6 +111,33 @@ function doPost(e) {
   } catch (err) {
     console.error("Mobile Clinic Sheets POST failed:", err);
     return json_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+
+function appendObjectRow_(sh, record) {
+  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(h=>String(h).trim());
+  sh.appendRow(headers.map(h=>Object.prototype.hasOwnProperty.call(record,h)?record[h]:""));
+}
+function applyBookingValidations_(ss, sh) {
+  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(h=>String(h).trim());
+  const statusCol=headers.indexOf("Status")+1;
+  const technicianCol=headers.indexOf("Technician")+1;
+  const rows=Math.max(sh.getMaxRows()-1,1);
+  if(statusCol>0){
+    const rule=SpreadsheetApp.newDataValidation()
+      .requireValueInList(["Pending","Confirmed","Technician Assigned","On The Way","Completed","Cancelled"],true)
+      .setAllowInvalid(false).build();
+    sh.getRange(2,statusCol,rows,1).setDataValidation(rule);
+  }
+  if(technicianCol>0){
+    const team=ss.getSheetByName("Team");
+    if(team && team.getLastRow()>1){
+      const rule=SpreadsheetApp.newDataValidation()
+        .requireValueInRange(team.getRange(2,2,team.getMaxRows()-1,1),true)
+        .setAllowInvalid(true).build();
+      sh.getRange(2,technicianCol,rows,1).setDataValidation(rule);
+    }
   }
 }
 
