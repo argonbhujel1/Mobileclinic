@@ -147,15 +147,13 @@ async function imageToDataURL(file) {
 }
 function openRepairForm() {
   if(!selectedRepair)return;
-  openModal('<div class="modal-kicker">REPAIR REQUEST</div><h2 id="mcModalTitle">Book a repair</h2><p>'+esc(selectedRepair.brand+" "+selectedRepair.model+" · "+selectedRepair.problem)+'</p><form id="repairForm" class="mc-form"><label>Full name<input name="name" required autocomplete="name" placeholder="Your name"></label><label>Phone number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX"></label><label>Describe the problem<textarea name="description" rows="3" placeholder="Tell us when the problem started or any other details"></textarea></label><label>Problem photos <span class="field-hint">(Optional · up to 2 images)</span><input type="file" name="photos" accept="image/*" multiple></label><p class="field-hint">Photos are uploaded to the Mobile Clinic repair folder in Google Drive and their links are recorded in the repair sheet.</p><button class="button button-lime modal-wide" type="submit">Submit repair request ↗</button><p class="mc-form-status" id="mcFormStatus">Your request and photos will be saved to Google Sheets.</p></form>');
+  openModal('<div class="modal-kicker">MOBILE CLINIC · SERVICE BOOKING</div><h2 id="mcModalTitle">Book a technician visit</h2><p>'+esc(selectedRepair.brand+" "+selectedRepair.model+" · "+selectedRepair.problem)+'</p><form id="repairForm" class="mc-form"><label>Full name<input name="name" required autocomplete="name" placeholder="Your name"></label><label>Phone number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX"></label><label>Service type<select name="serviceMode" required><option value="Home visit">Home visit — technician comes to you</option><option value="At Mobile Clinic">Visit Mobile Clinic</option></select></label><label>Service address / area<input name="address" required placeholder="Tole, landmark, Urlabari"></label><label>Preferred date<input name="preferredDate" type="date" min="'+new Date().toISOString().slice(0,10)+'" required></label><label>Preferred time<select name="preferredTime" required><option value="">Choose a time</option><option>Morning (9 AM–12 PM)</option><option>Afternoon (12 PM–3 PM)</option><option>Evening (3 PM–6 PM)</option></select></label><label>Additional details<textarea name="description" rows="3" placeholder="Describe the issue or access instructions"></textarea></label><label>Problem photos <span class="field-hint">(Optional · up to 2 images)</span><input type="file" name="photos" accept="image/*" multiple></label><p class="field-hint">Mobile Clinic assigns a technician after reviewing the repair. Home visits are confirmed based on the work and location.</p><button class="button button-lime modal-wide" type="submit">Confirm booking request ↗</button><p class="mc-form-status" id="mcFormStatus">You will receive a Booking ID after submission.</p></form>');
   $("repairForm").addEventListener("submit",async e=>{
-    e.preventDefault();const form=e.currentTarget,fd=new FormData(form),btn=form.querySelector("button[type=submit]"),status=$("mcFormStatus");btn.disabled=true;status.textContent="Preparing photos and saving request…";
+    e.preventDefault();const form=e.currentTarget,fd=new FormData(form),btn=form.querySelector("button[type=submit]"),status=$("mcFormStatus");btn.disabled=true;status.textContent="Submitting your booking…";
     try{
-      const files=Array.from(form.querySelector('input[name="photos"]').files||[]).slice(0,2);
-      const photos=[];
-      for(const file of files){if(!file.type.startsWith("image/"))continue;const data=await imageToDataURL(file);photos.push({mimeType:"image/jpeg",data});}
-      await api({action:"repair_request",name:clean(fd.get("name")),phone:clean(fd.get("phone")),brand:selectedRepair.brand,model:selectedRepair.model,problem:selectedRepair.problem,description:clean(fd.get("description")),estimatedTime:selectedRepair.estimatedTime,estimatedCharge:selectedRepair.estimatedCharge,photos});
-      status.textContent="Repair request submitted successfully. Our team will contact you soon.";status.classList.add("success");form.reset();btn.textContent="Request submitted ✓";
+      const photos=[];for(const file of Array.from(form.querySelector('input[name="photos"]').files||[]).slice(0,2)){if(file.type.startsWith("image/"))photos.push({mimeType:"image/jpeg",data:await imageToDataURL(file)});}
+      const result=await api({action:"booking_request",name:clean(fd.get("name")),phone:clean(fd.get("phone")),brand:selectedRepair.brand,model:selectedRepair.model,problem:selectedRepair.problem,description:clean(fd.get("description")),estimatedTime:selectedRepair.estimatedTime,estimatedCharge:selectedRepair.estimatedCharge,serviceMode:clean(fd.get("serviceMode")),address:clean(fd.get("address")),preferredDate:clean(fd.get("preferredDate")),preferredTime:clean(fd.get("preferredTime")),photos});
+      status.innerHTML="Booking received! Your Booking ID is <strong>"+esc(result.bookingId||"")+"</strong>. Save it to track updates.";status.classList.add("success");form.reset();btn.textContent="Booking submitted ✓";
     }catch(err){status.textContent=err.message;btn.disabled=false;}
   });
 }
@@ -191,13 +189,26 @@ async function loadTeam() {
   if(!rows.length){grid.innerHTML='<div class="team-empty"><b>Meet the people behind Mobile Clinic</b><p>Team profiles will appear here soon.</p></div>';return;}
   grid.innerHTML=rows.map(m=>'<article class="team-card"><div class="team-photo">'+(m.Photo_URL?'<img src="'+esc(m.Photo_URL)+'" alt="'+esc(m.Name)+'">':'<span class="team-initial">'+esc((m.Name||"M").charAt(0))+'</span>')+'</div><div class="team-info"><span class="team-role">'+esc(m.Role||"Team")+'</span><h3>'+esc(m.Name||"Mobile Clinic")+'</h3><p>'+esc(m.Bio||"")+'</p></div></article>').join("");
 }
+async function trackBooking(id) {
+  const status=$("bookingTrackStatus");if(!status)return;status.textContent="Checking booking…";
+  try{const response=await fetch("/api/sheets?action=booking&id="+encodeURIComponent(id.trim()),{cache:"no-store"});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"Booking not found.");const b=data.booking;
+    status.innerHTML='<div class="booking-status-card"><small>BOOKING '+esc(b.Booking_ID)+'</small><h3>'+esc(b.Status||"Pending")+'</h3><p>'+esc([b.Brand,b.Model,b.Problem].filter(Boolean).join(" · "))+'</p><p><b>Visit:</b> '+esc([b.Service_Mode,b.Preferred_Date,b.Preferred_Time].filter(Boolean).join(" · "))+'</p><p><b>Technician:</b> '+esc(b.Technician||"Being assigned")+'</p><p>'+esc(b.Status_Note||"Our team will contact you to confirm.")+'</p></div>';
+  }catch(err){status.textContent=err.message;}
+}
+function setupBookingTracker() {
+  const section=document.querySelector(".contact-section");if(!section||$("bookingTracker"))return;
+  const wrap=document.createElement("section");wrap.id="bookingTracker";wrap.className="booking-tracker";
+  wrap.innerHTML='<div><div class="eyebrow"><span class="eyebrow-line"></span> BOOKING UPDATES</div><h2>Track your <span>booking.</span></h2><p>Enter the Booking ID you received after submitting a service request.</p></div><form id="bookingTrackForm" class="mc-form"><label>Booking ID<input id="bookingTrackerInput" name="bookingId" required placeholder="MC-YYYYMMDD-HHMMSS-123"></label><button class="button button-lime" type="submit">Track booking ↗</button><p id="bookingTrackStatus" aria-live="polite"></p></form>';
+  section.parentNode.insertBefore(wrap,section);$("bookingTrackForm").addEventListener("submit",e=>{e.preventDefault();trackBooking($("bookingTrackerInput").value);});
+}
+
 function setupNavigation() {
   $("menuToggle")?.addEventListener("click",()=>{const open=$("mainNav")?.classList.toggle("open");$("menuToggle").setAttribute("aria-expanded",String(!!open));});
   document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>$("mainNav")?.classList.remove("open")));
   if($("year"))$("year").textContent=new Date().getFullYear();
 }
 async function init() {
-  setupNavigation();injectModal();bindCatalogActions();bindPhoneFilters();renderRepairFinder();bindGeneralEnquiry();
+  setupNavigation();setupBookingTracker();injectModal();bindCatalogActions();bindPhoneFilters();renderRepairFinder();bindGeneralEnquiry();
   try{
     await loadSheets();initBrandSelects();
     renderPhones();
