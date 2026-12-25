@@ -10,6 +10,7 @@ const SHEET_HEADERS = {
   Problems: ["Problem_ID", "Model_ID", "Problem_Name", "Solution_Description", "Estimated_Time", "Min_Charge_NPR", "Max_Charge_NPR", "Active"],
   Enquiries: ["Timestamp", "Name", "Phone", "Enquiry_Type", "Message", "Source"],
   "Repair Requests": ["Timestamp","Request_ID","Name","Phone","Brand","Model","Problem","Description","Photo_Links","Estimated_Time","Estimated_Charge","Status","Source"],
+  "Bookings": ["Timestamp","Booking_ID","Name","Phone","Brand","Model","Problem","Description","Photo_Links","Estimated_Time","Estimated_Charge","Service_Mode","Address","Preferred_Date","Preferred_Time","Technician","Technician_Phone","Status","Status_Note","Source"],
   "Phone Enquiries": ["Timestamp","Name","Phone","Product_ID","Product_Name","Price_NPR","Message","Status","Source"],
   Accessories: ["Accessory_ID","Category","Product_Name","Description","Price_NPR","Stock_Qty","Image_URL","Active"],
   "Accessory Enquiries": ["Timestamp","Name","Phone","Accessory_ID","Product_Name","Price_NPR","Message","Status","Source"],
@@ -21,6 +22,13 @@ const SPREADSHEET_ID = "1DEWQ8MJW4BuJ19cywn54gWsOhMveri_tBRB-8VfPLY0";
 function doGet(e) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const action = e && e.parameter && e.parameter.action;
+  if (action === "booking") {
+    const id = String((e.parameter && e.parameter.id) || "").trim();
+    const sh = ss.getSheetByName("Bookings");
+    if (!sh || !id) return json_({ok:false,error:"Booking not found."});
+    const booking = rows_(sh).find(r => String(r.Booking_ID).toUpperCase() === id.toUpperCase());
+    return booking ? json_({ok:true,booking:booking}) : json_({ok:false,error:"No booking found with that ID."});
+  }
   if (action === "health") return json_({ ok: true, spreadsheet: ss.getName() });
   if (action === "setup") {
     setupTabs_(ss);
@@ -53,12 +61,12 @@ function doPost(e) {
         SpreadsheetApp.flush();
         return json_({ok:true,savedTo:"Enquiries",row:sh.getLastRow()});
       }
-      if (action === "repair_request" || action === "phone_enquiry" || action === "accessory_enquiry") {
-        const tab = action === "repair_request" ? "Repair Requests" : action === "phone_enquiry" ? "Phone Enquiries" : "Accessory Enquiries";
+      if (action === "repair_request" || action === "booking_request" || action === "phone_enquiry" || action === "accessory_enquiry") {
+        const tab = action === "booking_request" ? "Bookings" : action === "repair_request" ? "Repair Requests" : action === "phone_enquiry" ? "Phone Enquiries" : "Accessory Enquiries";
         setupTab_(ss, tab);
         const sh = ss.getSheetByName(tab);
         let photoLinks = [];
-        if (action === "repair_request" && Array.isArray(payload.photos)) {
+        if ((action === "repair_request" || action === "booking_request") && Array.isArray(payload.photos)) {
           const folder = getOrCreateUploadFolder_();
           payload.photos.slice(0,2).forEach((photo, index) => {
             if (!photo || !photo.data || !photo.mimeType) return;
@@ -69,7 +77,12 @@ function doPost(e) {
             photoLinks.push(file.getUrl());
           });
         }
-        if (action === "repair_request") {
+        if (action === "booking_request") {
+          const id = "MC-" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMdd-HHmmss") + "-" + Math.floor(100 + Math.random()*900);
+          sh.appendRow([new Date(),id,safe_(payload.name),safe_(payload.phone),safe_(payload.brand),safe_(payload.model),safe_(payload.problem),safe_(payload.description),photoLinks.join("\n"),safe_(payload.estimatedTime),safe_(payload.estimatedCharge),safe_(payload.serviceMode),safe_(payload.address),safe_(payload.preferredDate),safe_(payload.preferredTime),"","","Pending","Your request has been received. Our team will confirm shortly.","Website"]);
+          SpreadsheetApp.flush();
+          return json_({ok:true,savedTo:tab,row:sh.getLastRow(),bookingId:id,photoLinks:photoLinks});
+        } else if (action === "repair_request") {
           const id = "MC-" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMdd-HHmmss");
           sh.appendRow([new Date(),id,safe_(payload.name),safe_(payload.phone),safe_(payload.brand),safe_(payload.model),safe_(payload.problem),safe_(payload.description),photoLinks.join("\n"),safe_(payload.estimatedTime),safe_(payload.estimatedCharge),"New","Website"]);
         } else if (action === "phone_enquiry") {
