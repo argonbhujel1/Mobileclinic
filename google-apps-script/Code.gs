@@ -207,6 +207,7 @@ const ACTUAL_PHONE_STOCK = [
 
 function setupTabs_(ss) {
   Object.keys(SHEET_HEADERS).forEach(name => setupTab_(ss, name));
+  applyBookingValidations_(ss, ss.getSheetByName("Bookings"));
   seedTab_(ss, "Brands", STARTER_BRANDS.map(([Brand_ID, Brand_Name]) => [Brand_ID, Brand_Name, "yes"]));
   const modelRows = [];
   const problemRows = [];
