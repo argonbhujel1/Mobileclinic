@@ -1,41 +1,35 @@
 # Mobile Clinic Referral System
 
-## Public pages
-- `/` redirects to the customer referral page.
-- `/referral` is the customer registration and one-time coupon page.
-- `/admin` is the PIN-protected staff dashboard.
+## Routes
+- `/` redirects to `/referral`.
+- `/referral` lets customers register and create a one-time coupon image with a QR code.
+- `/admin` is the staff dashboard with camera QR scanning, redemption, reward tracking and cash-paid status.
 
-The old Phones, Repairs, About, Contact, Privacy and Accessibility public pages have been removed from the deployed site. The existing Google Sheets backend and shared assets remain.
+## Referral flow
+1. Every shopping bag uses the same common QR, pointing to `https://mobileclinic.argan.com.np/referral`.
+2. Customer A registers and receives a unique coupon QR image.
+3. A sends the coupon image to one friend (B).
+4. Staff scans B's coupon in Admin, confirms B's name and phone, and enters the verified bill amount.
+5. The system rejects used coupons, self-referrals and existing customer phone numbers.
+6. A cash reward is recorded for the referrer: Rs. 50 for Rs. 500–999; Rs. 100 for Rs. 1,000–1,999; Rs. 200 for Rs. 2,000–2,999; Rs. 300 for Rs. 3,000+.
+7. Staff marks the reward Paid only after handing over cash. B can then use the common bag QR to register and refer another person.
 
-## Referral rules
-- Print the same common QR code on every shopping bag. It points to `https://mobileclinic.argan.com.np/referral`.
-- Customer A registers and creates a one-time coupon image.
-- A sends the coupon image to one friend (B).
-- Staff verifies the coupon and B's details at the store and enters the actual purchase amount.
-- A receives a cash reward: Rs. 50 for Rs. 500–999; Rs. 100 for Rs. 1,000–1,999; Rs. 200 for Rs. 2,000–2,999; Rs. 300 for Rs. 3,000+.
-- A coupon can be redeemed once only. Self-referrals and previously registered customer phone numbers are rejected.
-- After the purchase, B can scan the same common bag QR and refer another customer.
+## Turso + Vercel setup
+The referral API uses Turso (libSQL). Google Sheets and Apps Script are not used by this referral system.
 
-## Required Apps Script deployment
-The website API forwards referral actions to the existing Apps Script Web App. The new Apps Script code must be deployed before the admin dashboard and referral actions can work.
+1. Create a Turso database in the Turso dashboard or CLI.
+2. Create a database auth token for the app.
+3. In Vercel → Mobile Clinic project → Settings → Environment Variables, add:
+   - `TURSO_DATABASE_URL`: the database URL returned by Turso (usually starts with `libsql://`).
+   - `TURSO_AUTH_TOKEN`: the database auth token.
+   - `MC_ADMIN_PIN`: a private staff-only PIN. Do not put this value in GitHub or expose it to customers.
+4. Add the variables to Production (and Preview if you want preview deployments to work), then redeploy.
+5. The API creates the required database tables automatically on its first request.
+6. Test registration, create a coupon, then use the Admin camera scanner to redeem a test coupon. Check that a duplicate redemption is rejected and mark the test reward as paid.
 
-1. Open the Apps Script project currently connected to the Mobile Clinic Google Sheet.
-2. Replace its `Code.gs` with this repository's `google-apps-script/Code.gs`.
-3. In Apps Script, open **Project Settings → Script Properties** and add:
-   - Property: `MC_ADMIN_PIN`
-   - Value: a private staff-only PIN. Do not put this PIN in GitHub or share it with customers.
-4. Open the existing Web App URL with `?action=setup` once to create missing referral tabs and headers. This does not remove existing catalogue data.
-5. Deploy → Manage deployments → Edit the existing Web App deployment → select **New version** → Deploy. Keep the existing access setting required by the website proxy.
-6. Test `/referral` with test customer details and a test coupon.
-7. Open `/admin`, enter the same private PIN and confirm customers, coupons and rewards appear. Redeem a test coupon and mark the resulting cash reward paid.
-
-## Admin dashboard
-- `/admin` uses the server-side `referral_admin_dashboard` action and verifies the PIN in Apps Script.
-- Shows recent registered customers, coupons, pending rewards and paid rewards.
-- Staff can mark a reward paid after physically handing over cash.
-- Dashboard displays up to the latest 500 records per table.
-
-## Important security and operating notes
-- The staff PIN is stored in Apps Script Script Properties and is not stored in browser local storage.
-- This implementation does not send SMS OTPs. Staff should verify the referrer's identity and phone number before handing over cash.
-- A coupon is referral proof, not a discount or cash voucher for the referred buyer.
+## Security and operating notes
+- Turso credentials and staff PIN are read only by the server-side API; never add them to frontend JavaScript.
+- Camera access requires HTTPS and user permission. If camera scanning is unavailable, staff can type the coupon code printed below its QR.
+- The customer registration page stores only the customer ID in browser local storage to find the existing registration on that device. All actual records live in Turso.
+- No SMS OTP is included. Staff should verify the referrer's identity before handing over cash.
+- A coupon is referral proof, not a discount coupon for the referred buyer.

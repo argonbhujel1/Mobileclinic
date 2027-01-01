@@ -71,9 +71,10 @@
 </section>
 </main>
 <footer class="footer">© <span id="year"></span> Mobile Clinic · Referral rewards are subject to purchase verification.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const api=async payload=>{const r=await fetch("/api/sheets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok!==true)throw new Error(d.error||"Request failed. Please try again.");return d;};
+const api=async payload=>{const r=await fetch("/api/referral",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok!==true)throw new Error(d.error||"Request failed. Please try again.");return d;};
 let customerId=localStorage.getItem("mcReferralCustomerId")||"";
 let currentCoupon=null;let currentRewardId="";
 const setStatus=(el,msg,type="")=>{el.textContent=msg;el.className="status "+type;};
@@ -90,6 +91,8 @@ function drawCoupon(code,name){
  x.fillText("Valid for ONE new customer · ONE use only",58,468);
  x.fillStyle="#c4f477";x.font="700 19px Arial";x.fillText("Reward is paid to the referrer after verified purchase.",58,540);
  x.fillStyle="#91a0af";x.font="500 15px Arial";x.fillText("Coupon has no cash value and is not a discount coupon.",58,580);
+ const holder=document.createElement("div");holder.style.cssText="position:fixed;left:-9999px;top:-9999px";document.body.appendChild(holder);
+ if(window.QRCode){new QRCode(holder,{text:code,width:190,height:190,correctLevel:QRCode.CorrectLevel.H});setTimeout(()=>{const img=holder.querySelector("img")||holder.querySelector("canvas");if(img){x.fillStyle="#fff";x.fillRect(750,160,205,205);x.drawImage(img,758,168,189,189);}holder.remove();},300);}
 }
 async function createCoupon(){
  const status=$("customerStatus");status.className="status";status.textContent="Creating your one-time coupon…";

@@ -8,6 +8,7 @@
 <main class="wrap">
 <section id="login" class="card login"><h1>Admin sign in</h1><p class="muted">Enter the private staff PIN to open referral management.</p><form id="loginForm"><div class="field"><label for="pin">STAFF PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></div><button class="btn lime wide" id="loginBtn">Open dashboard</button></form><p id="loginStatus" class="status" aria-live="polite"></p></section>
 <section id="dashboard" hidden>
+<div class="card" style="margin-bottom:18px"><div class="toolbar"><h2>Scan & redeem coupon</h2><button class="btn lime" id="startScanner" type="button">Open camera scanner</button></div><div id="qr-reader" style="width:100%;max-width:420px;margin:12px auto"></div><p class="muted" id="scanStatus">Scan the QR printed on the customer referral coupon image.</p><form id="redeemForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px"><div class="field"><label for="scanCoupon">Coupon code</label><input id="scanCoupon" required placeholder="MC-XXXXXXXX"></div><div class="field"><label for="buyerName">New customer name</label><input id="buyerName" required></div><div class="field"><label for="buyerPhone">New customer phone</label><input id="buyerPhone" type="tel" required></div><div class="field"><label for="purchaseAmount">Verified bill amount (NPR)</label><input id="purchaseAmount" type="number" min="500" step="1" required></div><div style="grid-column:1/-1"><button class="btn lime" id="redeemBtn" type="submit">Verify & redeem coupon</button></div></form><p id="redeemStatus" class="status" aria-live="polite"></p></div>
 <div class="heading"><div><h1>Referral dashboard</h1><div class="muted">Manage customers, one-time coupons and cash rewards.</div></div><button class="btn" id="refresh">Refresh data</button></div>
 <div class="stats"><div class="stat"><small>Registered customers</small><b id="customersCount">0</b></div><div class="stat"><small>Coupons issued</small><b id="couponsCount">0</b></div><div class="stat"><small>Pending cash</small><b id="pendingCount">0</b></div><div class="stat"><small>Cash paid (NPR)</small><b id="paidTotal">0</b></div></div>
 <div class="tabs"><button class="btn tab active" data-tab="rewards">Cash rewards</button><button class="btn tab" data-tab="coupons">Coupons</button><button class="btn tab" data-tab="customers">Customers</button></div>
@@ -16,9 +17,10 @@
 <section id="customers" class="card panel"><div class="toolbar"><h2>Registered customers</h2></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Customer ID</th><th>Registered</th><th>Source</th></tr></thead><tbody id="customersBody"></tbody></table></div></section>
 <p id="dashStatus" class="status" aria-live="polite"></p>
 </section></main>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);let adminPin="";let data={customers:[],coupons:[],rewards:[]};
-const api=async payload=>{const r=await fetch("/api/sheets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||"Could not connect to referral records.");return d;};
+const api=async payload=>{const r=await fetch("/api/referral",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||"Could not connect to referral records.");return d;};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>"Rs. "+(Number(String(v||0).replace(/,/g,""))||0).toLocaleString("en-IN");
 function status(el,msg,kind=""){el.textContent=msg;el.className="status "+kind;}
@@ -33,6 +35,31 @@ $("customersBody").innerHTML=data.customers.length?data.customers.map(r=>'<tr><t
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();adminPin=$("pin").value;const b=$("loginBtn");b.disabled=true;status($("loginStatus"),"Checking PIN…");try{await api({action:"referral_admin_dashboard",adminPin});$("login").hidden=true;$("dashboard").hidden=false;await load();}catch(err){adminPin="";status($("loginStatus"),err.message,"err");}finally{b.disabled=false;}});
 $("refresh").addEventListener("click",load);
+
+let qrScanner=null,scannerRunning=false;
+$("startScanner").addEventListener("click",async()=>{
+ try{
+  if(!window.Html5Qrcode){status($("scanStatus"),"Scanner library unavailable. Enter the coupon code manually.","err");return;}
+  if(scannerRunning){await qrScanner.stop();scannerRunning=false;$("startScanner").textContent="Open camera scanner";return;}
+  qrScanner=new Html5Qrcode("qr-reader");
+  await qrScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:240,height:240}},async decoded=>{
+   $("scanCoupon").value=decoded.trim().toUpperCase();
+   status($("scanStatus"),"Coupon scanned. Enter buyer details and purchase amount.","ok");
+   await qrScanner.stop();scannerRunning=false;$("startScanner").textContent="Open camera scanner";
+  });
+  scannerRunning=true;$("startScanner").textContent="Stop camera";
+  status($("scanStatus"),"Camera active. Point it at the coupon QR.");
+ }catch(e){status($("scanStatus"),"Camera unavailable or permission denied. Allow camera access or enter the coupon code manually.","err");}
+});
+$("redeemForm").addEventListener("submit",async e=>{
+ e.preventDefault();const b=$("redeemBtn");b.disabled=true;status($("redeemStatus"),"Checking coupon and recording purchase…");
+ try{
+  const d=await api({action:"referral_redeem",adminPin,couponCode:$("scanCoupon").value.trim(),buyerName:$("buyerName").value.trim(),buyerPhone:$("buyerPhone").value.trim(),purchaseAmount:Number($("purchaseAmount").value)});
+  status($("redeemStatus"),"Success — "+d.referrerName+" earns Rs. "+d.rewardAmount+". Reward is pending cash payment. Give the buyer a bag with the common QR.","ok");
+  $("redeemForm").reset();await load();
+ }catch(e){status($("redeemStatus"),e.message,"err");}finally{b.disabled=false;}
+});
+
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");}));
 $("rewardsBody").addEventListener("click",async e=>{const b=e.target.closest(".pay");if(!b)return;if(!confirm("Confirm that this cash reward has been handed to the referrer?"))return;b.disabled=true;try{await api({action:"referral_pay_reward",adminPin,rewardId:b.dataset.id});await load();}catch(err){b.disabled=false;status($("dashStatus"),err.message,"err");}});
 </script></body></html>
