@@ -18,7 +18,7 @@
 <main class="wrap">
 <div class="grid">
 <section class="card">
-<h2>Register & create a coupon</h2><p class="sub">Scan the same QR printed on every Mobile Clinic shopping bag. Enter your details below to register and create a unique coupon for one friend.</p>
+<h2>Register & create a coupon</h2><p class="sub">Scan the same QR printed on every Mobile Clinic shopping bag. Enter your details below to register and receive your one unique coupon. Each registered customer can create only one coupon.</p>
 <form id="registerForm">
 <div class="field"><label for="customerName">Your full name</label><input id="customerName" name="name" autocomplete="name" maxlength="80" required placeholder="Enter your name"></div>
 <div class="field"><label for="customerPhone">Your mobile number</label><input id="customerPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="98XXXXXXXX"></div>
@@ -28,11 +28,11 @@
 <button class="btn wide" id="enablePush" type="button" style="display:none">Enable reward notifications</button>
 <p class="status" id="pushStatus" aria-live="polite"></p>
 <div id="couponArea" class="coupon-wrap">
-<div class="divider"></div><h2>Your referral coupon</h2><p class="sub">Send this image to one friend. The coupon can be redeemed only once, at Mobile Clinic.</p>
+<div class="divider"></div><h2>Your referral coupon</h2><p class="sub">Send this image to one friend. Each customer gets one coupon only, and it can be redeemed once.</p>
 <canvas id="couponCanvas" class="coupon-preview" width="1000" height="620" aria-label="Your digital Mobile Clinic referral coupon"></canvas>
 <div class="coupon-actions"><button class="btn lime" id="downloadCoupon" type="button">Download coupon image</button><button class="btn" id="shareCoupon" type="button">Share coupon</button></div>
 <p class="small">Keep your coupon code private until you share it. The store will verify the code and purchase before approving your reward.</p>
-<button class="btn wide" id="newCoupon" type="button">Create another referral coupon</button>
+<p class="note">One customer = one referral coupon. You cannot generate another coupon from the same registration, even after the first coupon is used.</p>
 </div>
 </section>
 <section class="card">
@@ -100,10 +100,10 @@ function drawCoupon(code,name){
 }
 async function createCoupon(){
  const status=$("customerStatus");status.className="status";status.textContent="Creating your one-time coupon…";
- $("newCoupon").disabled=true;
+ 
  try{const d=await api({action:"referral_create_coupon",customerId});currentCoupon=d.coupon;drawCoupon(currentCoupon.code,currentCoupon.referrerName||$("customerName").value);$("couponArea").classList.add("show");setStatus(status,"Your coupon is ready. Send the downloaded image to one friend.","ok");}
  catch(e){setStatus(status,e.message,"err");}
- finally{$("newCoupon").disabled=false;}
+ 
 }
 $("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("registerBtn"),status=$("customerStatus");btn.disabled=true;setStatus(status,"Registering your details…");
@@ -111,7 +111,7 @@ $("registerForm").addEventListener("submit",async e=>{
  catch(err){setStatus(status,err.message,"err");}
  finally{btn.disabled=false;}
 });
-$("newCoupon").addEventListener("click",createCoupon);
+
 $("enablePush").addEventListener("click",enablePush);
 function couponBlob(){return new Promise(resolve=>$("couponCanvas").toBlob(resolve,"image/png"));}
 $("downloadCoupon").addEventListener("click",async()=>{const blob=await couponBlob();if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentCoupon?.code||"mobile-clinic-coupon")+".png";a.click();URL.revokeObjectURL(url);});
