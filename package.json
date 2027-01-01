@@ -5,6 +5,7 @@
   },
   "dependencies": {
     "nodemailer": "^6.10.1",
-    "@libsql/client": "^0.15.15"
+    "@libsql/client": "^0.15.15",
+    "web-push": "^3.6.7"
   }
 }
