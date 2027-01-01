@@ -140,6 +140,15 @@ function doPost(e) {
         SpreadsheetApp.flush();
         return json_({ok:true,message:"Cash reward marked as paid."});
       }
+      if (action === "referral_admin_dashboard") {
+        const configuredPin = PropertiesService.getScriptProperties().getProperty("MC_ADMIN_PIN");
+        if (!configuredPin || String(payload.adminPin || "") !== configuredPin) return json_({ok:false,error:"Staff PIN is incorrect or not configured."});
+        setupTab_(ss,"Referral Customers"); setupTab_(ss,"Referral Coupons"); setupTab_(ss,"Referral Rewards");
+        const customers=rows_(ss.getSheetByName("Referral Customers"));
+        const coupons=rows_(ss.getSheetByName("Referral Coupons"));
+        const rewards=rows_(ss.getSheetByName("Referral Rewards"));
+        return json_({ok:true,customers:customers.slice(-500).reverse(),coupons:coupons.slice(-500).reverse(),rewards:rewards.slice(-500).reverse()});
+      }
       if (action === "enquiry") {
         setupTab_(ss, "Enquiries");
         const sh = ss.getSheetByName("Enquiries");
