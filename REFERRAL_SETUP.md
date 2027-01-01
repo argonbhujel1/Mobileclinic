@@ -33,3 +33,12 @@ The referral API uses Turso (libSQL). Google Sheets and Apps Script are not used
 - The customer registration page stores only the customer ID in browser local storage to find the existing registration on that device. All actual records live in Turso.
 - No SMS OTP is included. Staff should verify the referrer's identity before handing over cash.
 - A coupon is referral proof, not a discount coupon for the referred buyer.
+
+
+## Customer push notifications
+- Customers can tap **Enable reward notifications** after registering and allow browser notifications.
+- When staff successfully redeems their coupon, the referrer receives a push notification showing the verified purchase and earned cash reward.
+- Add these Vercel Production environment variables: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (for example, `mailto:hello@mobileclinic.argan.com.np`).
+- Generate a VAPID key pair locally with `npx web-push generate-vapid-keys`. Keep the private key secret; never commit it to GitHub.
+- Push requires HTTPS and a browser with Web Push support. On iPhone/iPad, add the site to the Home Screen and open it as a web app (iOS/iPadOS 16.4 or later) before enabling notifications.
+- Referral rewards still work if a customer has not enabled notifications; only the push alert is skipped.

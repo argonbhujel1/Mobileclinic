@@ -1,5 +1,6 @@
 const { createClient } = require("@libsql/client");
 const crypto = require("node:crypto");
+const webpush = require("web-push");
 
 let client;
 let schemaReady;
@@ -14,7 +15,8 @@ async function ensureSchema() {
     await d.batch([
       "CREATE TABLE IF NOT EXISTS customers (id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, source TEXT NOT NULL DEFAULT 'Common Bag QR', referred_by_coupon TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
       "CREATE TABLE IF NOT EXISTS coupons (code TEXT PRIMARY KEY, referrer_id TEXT NOT NULL REFERENCES customers(id), status TEXT NOT NULL DEFAULT 'issued' CHECK(status IN ('issued','redeemed')), redeemed_customer_id TEXT, purchase_amount INTEGER, reward_amount INTEGER, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, redeemed_at TEXT)",
-      "CREATE TABLE IF NOT EXISTS rewards (id TEXT PRIMARY KEY, coupon_code TEXT NOT NULL UNIQUE REFERENCES coupons(code), referrer_id TEXT NOT NULL REFERENCES customers(id), referred_customer_id TEXT NOT NULL REFERENCES customers(id), purchase_amount INTEGER NOT NULL, amount INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Pending Cash Payment' CHECK(status IN ('Pending Cash Payment','Paid')), paid_at TEXT, paid_by TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+      "CREATE TABLE IF NOT EXISTS rewards (id TEXT PRIMARY KEY, coupon_code TEXT NOT NULL UNIQUE REFERENCES coupons(code), referrer_id TEXT NOT NULL REFERENCES customers(id), referred_customer_id TEXT NOT NULL REFERENCES customers(id), purchase_amount INTEGER NOT NULL, amount INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Pending Cash Payment' CHECK(status IN ('Pending Cash Payment','Paid')), paid_at TEXT, paid_by TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+      "CREATE TABLE IF NOT EXISTS push_subscriptions (id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, subscription_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
     ],"write");
   })().catch(e=>{schemaReady=null;throw e;});
   return schemaReady;
@@ -31,6 +33,17 @@ module.exports=async function handler(req,res){
   try{
     await ensureSchema();
     const d=db(),p=req.body||{},action=String(p.action||"");
+    if(action==="referral_push_config"){
+      return json(res,200,{ok:true,publicKey:process.env.VAPID_PUBLIC_KEY||""});
+    }
+    if(action==="referral_push_subscribe"){
+      const customerId=clean(p.customerId),subscription=p.subscription;
+      if(!customerId||!subscription||!subscription.endpoint||!subscription.keys?.p256dh||!subscription.keys?.auth)return json(res,400,{ok:false,error:"A valid push subscription is required."});
+      const customer=await d.execute({sql:"SELECT id FROM customers WHERE id=?",args:[customerId]});
+      if(!customer.rows.length)return json(res,404,{ok:false,error:"Customer account not found. Register again."});
+      await d.execute({sql:"INSERT INTO push_subscriptions(id,customer_id,endpoint,subscription_json) VALUES(?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET customer_id=excluded.customer_id,subscription_json=excluded.subscription_json,updated_at=CURRENT_TIMESTAMP",args:[id("MCP",10),customerId,subscription.endpoint,JSON.stringify(subscription)]});
+      return json(res,200,{ok:true,message:"Push notifications enabled."});
+    }
     if(action==="referral_register"){
       const name=clean(p.name),mobile=phone(p.phone);
       if(!name||mobile.length<9||mobile.length>13)return json(res,400,{ok:false,error:"Enter your name and a valid phone number."});
@@ -70,7 +83,16 @@ module.exports=async function handler(req,res){
         if(changed.rowsAffected!==1)throw new Error("Coupon was redeemed by another staff member. Refresh and check its status.");
         await tx.execute({sql:"INSERT INTO rewards(id,coupon_code,referrer_id,referred_customer_id,purchase_amount,amount) VALUES(?,?,?,?,?,?)",args:[rewardId,code,c.referrer_id,buyerId,amount,reward]});
         await tx.commit();
-        return json(res,200,{ok:true,rewardId,referrerName:c.referrer_name,rewardAmount:reward,purchaseAmount:amount,newCustomerId:buyerId,message:"Coupon redeemed. Reward is pending cash payment."});
+        let pushSent=0;
+        if(process.env.VAPID_PUBLIC_KEY&&process.env.VAPID_PRIVATE_KEY&&process.env.VAPID_SUBJECT){
+          try{
+            webpush.setVapidDetails(process.env.VAPID_SUBJECT,process.env.VAPID_PUBLIC_KEY,process.env.VAPID_PRIVATE_KEY);
+            const subs=await d.execute({sql:"SELECT id,subscription_json FROM push_subscriptions WHERE customer_id=?",args:[c.referrer_id]});
+            const payload=JSON.stringify({title:"Mobile Clinic · Referral successful!",body:"Your friend purchased Rs. "+amount+". You earned Rs. "+reward+" cash reward.",url:"/referral.html",tag:"referral-"+rewardId});
+            for(const row of subs.rows){try{await webpush.sendNotification(JSON.parse(row.subscription_json),payload);pushSent++;}catch(pushError){if(pushError.statusCode===404||pushError.statusCode===410)await d.execute({sql:"DELETE FROM push_subscriptions WHERE id=?",args:[row.id]});else console.error("Push delivery failed:",pushError.message);}}
+          }catch(pushError){console.error("Referral push notification error:",pushError.message);}
+        }
+        return json(res,200,{ok:true,rewardId,referrerName:c.referrer_name,rewardAmount:reward,purchaseAmount:amount,newCustomerId:buyerId,pushSent,message:"Coupon redeemed. Reward is pending cash payment."});
       }catch(e){await tx.rollback().catch(()=>{});throw e;}finally{tx.close();}
     }
     if(action==="referral_pay_reward"){

@@ -25,6 +25,8 @@
 <button class="btn lime wide" id="registerBtn" type="submit">Register / Continue</button>
 </form>
 <p class="status" id="customerStatus" aria-live="polite"></p>
+<button class="btn wide" id="enablePush" type="button" style="display:none">Enable reward notifications</button>
+<p class="status" id="pushStatus" aria-live="polite"></p>
 <div id="couponArea" class="coupon-wrap">
 <div class="divider"></div><h2>Your referral coupon</h2><p class="sub">Send this image to one friend. The coupon can be redeemed only once, at Mobile Clinic.</p>
 <canvas id="couponCanvas" class="coupon-preview" width="1000" height="620" aria-label="Your digital Mobile Clinic referral coupon"></canvas>
@@ -77,6 +79,8 @@ const $=id=>document.getElementById(id);
 const api=async payload=>{const r=await fetch("/api/referral",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok!==true)throw new Error(d.error||"Request failed. Please try again.");return d;};
 let customerId=localStorage.getItem("mcReferralCustomerId")||"";
 let currentCoupon=null;let currentRewardId="";
+const b64ToBytes=value=>{const pad="=".repeat((4-value.length%4)%4);const base=(value+pad).replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(base),c=>c.charCodeAt(0));};
+async function enablePush(){const status=$("pushStatus"),button=$("enablePush");button.disabled=true;try{if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("This browser does not support web push notifications.");if(!customerId)throw new Error("Register first to enable notifications.");const config=await api({action:"referral_push_config"});if(!config.publicKey)throw new Error("Push notifications are not configured by Mobile Clinic yet.");const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission was not granted. Enable it in browser settings.");const registration=await navigator.serviceWorker.register("/sw.js");let subscription=await registration.pushManager.getSubscription();if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(config.publicKey)});await api({action:"referral_push_subscribe",customerId,subscription:subscription.toJSON()});setStatus(status,"Notifications enabled. We will alert you when your referral earns a reward.","ok");button.textContent="Notifications enabled ✓";}catch(e){setStatus(status,e.message,"err");button.disabled=false;}}
 const setStatus=(el,msg,type="")=>{el.textContent=msg;el.className="status "+type;};
 function drawCoupon(code,name){
  const c=$("couponCanvas"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
@@ -103,11 +107,12 @@ async function createCoupon(){
 }
 $("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("registerBtn"),status=$("customerStatus");btn.disabled=true;setStatus(status,"Registering your details…");
- try{const d=await api({action:"referral_register",name:$("customerName").value.trim(),phone:$("customerPhone").value.trim()});customerId=d.customerId;localStorage.setItem("mcReferralCustomerId",customerId);$("customerName").value=d.name||$("customerName").value;$("registerForm").style.display="none";setStatus(status,"You are registered. Create a coupon for one friend.","ok");await createCoupon();}
+ try{const d=await api({action:"referral_register",name:$("customerName").value.trim(),phone:$("customerPhone").value.trim()});customerId=d.customerId;localStorage.setItem("mcReferralCustomerId",customerId);$("customerName").value=d.name||$("customerName").value;$("registerForm").style.display="none";$("enablePush").style.display="block";setStatus(status,"You are registered. Create a coupon for one friend.","ok");await createCoupon();}
  catch(err){setStatus(status,err.message,"err");}
  finally{btn.disabled=false;}
 });
 $("newCoupon").addEventListener("click",createCoupon);
+$("enablePush").addEventListener("click",enablePush);
 function couponBlob(){return new Promise(resolve=>$("couponCanvas").toBlob(resolve,"image/png"));}
 $("downloadCoupon").addEventListener("click",async()=>{const blob=await couponBlob();if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentCoupon?.code||"mobile-clinic-coupon")+".png";a.click();URL.revokeObjectURL(url);});
 $("shareCoupon").addEventListener("click",async()=>{const blob=await couponBlob();if(!blob)return;const file=new File([blob],(currentCoupon?.code||"mobile-clinic-coupon")+".png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:"Mobile Clinic referral coupon",text:"Bring this one-time referral coupon to Mobile Clinic."});else $("downloadCoupon").click();}catch(e){if(e.name!=="AbortError")$("downloadCoupon").click();}});
