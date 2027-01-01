@@ -14,7 +14,10 @@ const SHEET_HEADERS = {
   "Phone Enquiries": ["Timestamp","Name","Phone","Product_ID","Product_Name","Price_NPR","Message","Status","Source"],
   Accessories: ["Accessory_ID","Category","Product_Name","Description","Price_NPR","Stock_Qty","Image_URL","Active"],
   "Accessory Enquiries": ["Timestamp","Name","Phone","Accessory_ID","Product_Name","Price_NPR","Message","Status","Source"],
-  Team: ["Team_ID", "Name", "Role", "Photo_URL", "Bio", "Display_Order", "Active"]
+  Team: ["Team_ID", "Name", "Role", "Photo_URL", "Bio", "Display_Order", "Active"],
+  "Referral Customers": ["Timestamp","Customer_ID","Name","Phone","Source","Referred_By_Coupon"],
+  "Referral Coupons": ["Timestamp","Coupon_Code","Referrer_ID","Referrer_Name","Referrer_Phone","Status","Redeemed_By","Redeemed_Phone","Purchase_Amount","Reward_Amount","Redeemed_At"],
+  "Referral Rewards": ["Timestamp","Reward_ID","Coupon_Code","Referrer_ID","Referrer_Name","Referrer_Phone","Referred_Name","Referred_Phone","Purchase_Amount","Reward_Amount","Status","Paid_At","Paid_By"]
 };
 const CATALOG_TABS = ["Brands", "Models", "Phones", "Problems", "Accessories", "Team"];
 const SPREADSHEET_ID = "1DEWQ8MJW4BuJ19cywn54gWsOhMveri_tBRB-8VfPLY0";
@@ -54,6 +57,89 @@ function doPost(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
+
+      if (action === "referral_register") {
+        const name = safe_(payload.name);
+        const phone = normalizePhone_(payload.phone);
+        if (!name || phone.length < 9 || phone.length > 13) return json_({ok:false,error:"Enter your name and a valid phone number."});
+        setupTab_(ss, "Referral Customers");
+        const sh = ss.getSheetByName("Referral Customers");
+        const existing = rows_(sh).find(r => normalizePhone_(r.Phone) === phone);
+        if (existing) return json_({ok:true,customerId:existing.Customer_ID,name:existing.Name,existing:true});
+        const customerId = "MCC-" + Utilities.getUuid().replace(/-/g,"").slice(0,12).toUpperCase();
+        appendObjectRow_(sh,{Timestamp:new Date(),Customer_ID:customerId,Name:name,Phone:phone,Source:"Common Bag QR",Referred_By_Coupon:""});
+        SpreadsheetApp.flush();
+        return json_({ok:true,customerId:customerId,name:name,existing:false});
+      }
+      if (action === "referral_create_coupon") {
+        const customerId = safe_(payload.customerId);
+        setupTab_(ss, "Referral Customers");
+        setupTab_(ss, "Referral Coupons");
+        const customer = rows_(ss.getSheetByName("Referral Customers")).find(r => String(r.Customer_ID) === customerId);
+        if (!customer) return json_({ok:false,error:"Customer account not found. Please register again."});
+        const code = "MC-" + Utilities.getUuid().replace(/-/g,"").slice(0,8).toUpperCase();
+        appendObjectRow_(ss.getSheetByName("Referral Coupons"),{
+          Timestamp:new Date(),Coupon_Code:code,Referrer_ID:customer.Customer_ID,
+          Referrer_Name:customer.Name,Referrer_Phone:customer.Phone,Status:"Issued",
+          Redeemed_By:"",Redeemed_Phone:"",Purchase_Amount:"",Reward_Amount:"",Redeemed_At:""
+        });
+        SpreadsheetApp.flush();
+        return json_({ok:true,coupon:{code:code,referrerName:customer.Name,status:"Issued"}});
+      }
+      if (action === "referral_redeem") {
+        const configuredPin = PropertiesService.getScriptProperties().getProperty("MC_ADMIN_PIN");
+        if (!configuredPin) return json_({ok:false,error:"Referral staff PIN is not configured in Apps Script project settings."});
+        if (String(payload.adminPin || "") !== configuredPin) return json_({ok:false,error:"Staff PIN is incorrect."});
+        const code = String(payload.couponCode || "").trim().toUpperCase();
+        const buyerName = safe_(payload.buyerName);
+        const buyerPhone = normalizePhone_(payload.buyerPhone);
+        const amount = Number(payload.purchaseAmount);
+        if (!/^MC-[A-F0-9]{8}$/.test(code)) return json_({ok:false,error:"Enter a valid referral coupon code."});
+        if (!buyerName || buyerPhone.length < 9 || buyerPhone.length > 13) return json_({ok:false,error:"Enter the new customer's name and valid phone number."});
+        if (!Number.isFinite(amount) || amount < 500) return json_({ok:false,error:"A minimum verified purchase of Rs. 500 is required."});
+        setupTab_(ss,"Referral Customers"); setupTab_(ss,"Referral Coupons"); setupTab_(ss,"Referral Rewards");
+        const couponSheet=ss.getSheetByName("Referral Coupons");
+        const coupons=rows_(couponSheet);
+        const coupon=coupons.find(r=>String(r.Coupon_Code).toUpperCase()===code);
+        if(!coupon)return json_({ok:false,error:"Coupon not found. Check the code and try again."});
+        if(String(coupon.Status)!=="Issued")return json_({ok:false,error:"This coupon has already been used or is no longer valid."});
+        if(normalizePhone_(coupon.Referrer_Phone)===buyerPhone)return json_({ok:false,error:"Self-referral is not allowed."});
+        const customersSheet=ss.getSheetByName("Referral Customers");
+        const customers=rows_(customersSheet);
+        if(customers.some(r=>normalizePhone_(r.Phone)===buyerPhone))return json_({ok:false,error:"This phone number is already registered. Referral reward is for a new customer only."});
+        const reward=amount>=3000?300:amount>=2000?200:amount>=1000?100:50;
+        const newCustomerId="MCC-"+Utilities.getUuid().replace(/-/g,"").slice(0,12).toUpperCase();
+        appendObjectRow_(customersSheet,{Timestamp:new Date(),Customer_ID:newCustomerId,Name:buyerName,Phone:buyerPhone,Source:"Referral coupon",Referred_By_Coupon:code});
+        const rewardId="MCR-"+Utilities.getUuid().replace(/-/g,"").slice(0,10).toUpperCase();
+        appendObjectRow_(ss.getSheetByName("Referral Rewards"),{
+          Timestamp:new Date(),Reward_ID:rewardId,Coupon_Code:code,Referrer_ID:coupon.Referrer_ID,
+          Referrer_Name:coupon.Referrer_Name,Referrer_Phone:coupon.Referrer_Phone,
+          Referred_Name:buyerName,Referred_Phone:buyerPhone,Purchase_Amount:amount,
+          Reward_Amount:reward,Status:"Pending Cash Payment",Paid_At:"",Paid_By:""
+        });
+        const couponRow=coupons.findIndex(r=>String(r.Coupon_Code).toUpperCase()===code)+2;
+        const headers=couponSheet.getRange(1,1,1,couponSheet.getLastColumn()).getDisplayValues()[0];
+        const set=(key,value)=>{const col=headers.indexOf(key)+1;if(col>0)couponSheet.getRange(couponRow,col).setValue(value);};
+        set("Status","Redeemed");set("Redeemed_By",buyerName);set("Redeemed_Phone",buyerPhone);
+        set("Purchase_Amount",amount);set("Reward_Amount",reward);set("Redeemed_At",new Date());
+        SpreadsheetApp.flush();
+        return json_({ok:true,rewardId:rewardId,referrerName:coupon.Referrer_Name,rewardAmount:reward,purchaseAmount:amount,newCustomerId:newCustomerId,message:"Coupon redeemed. Reward is pending cash payment."});
+      }
+      if (action === "referral_pay_reward") {
+        const configuredPin = PropertiesService.getScriptProperties().getProperty("MC_ADMIN_PIN");
+        if (!configuredPin || String(payload.adminPin || "") !== configuredPin) return json_({ok:false,error:"Staff PIN is incorrect or not configured."});
+        const rewardId=String(payload.rewardId||"").trim();
+        setupTab_(ss,"Referral Rewards");
+        const sh=ss.getSheetByName("Referral Rewards"), data=rows_(sh);
+        const index=data.findIndex(r=>String(r.Reward_ID)===rewardId);
+        if(index<0)return json_({ok:false,error:"Reward record not found."});
+        if(String(data[index].Status)==="Paid")return json_({ok:false,error:"This reward is already marked as paid."});
+        const headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0];
+        const set=(key,value)=>{const col=headers.indexOf(key)+1;if(col>0)sh.getRange(index+2,col).setValue(value);};
+        set("Status","Paid");set("Paid_At",new Date());set("Paid_By","Mobile Clinic Staff");
+        SpreadsheetApp.flush();
+        return json_({ok:true,message:"Cash reward marked as paid."});
+      }
       if (action === "enquiry") {
         setupTab_(ss, "Enquiries");
         const sh = ss.getSheetByName("Enquiries");
@@ -268,4 +354,9 @@ function safe_(value) {
 }
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+function normalizePhone_(value) {
+  return String(value || "").replace(/[^0-9]/g,"").replace(/^977/,"").replace(/^0/,"");
 }
