@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
     if (req.method === "POST") {
       res.setHeader("Cache-Control", "no-store");
       const payload = req.body || {};
-      if (!["enquiry","repair_request","booking_request","phone_enquiry","accessory_enquiry"].includes(payload.action)) return res.status(400).json({ ok: false, error: "Unsupported action." });
+      if (!["enquiry","repair_request","booking_request","phone_enquiry","accessory_enquiry","referral_register","referral_create_coupon","referral_redeem","referral_pay_reward"].includes(payload.action)) return res.status(400).json({ ok: false, error: "Unsupported action." });
       const upstream = await fetch(SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
