@@ -24,6 +24,23 @@ const api=async payload=>{const r=await fetch("/api/referral",{method:"POST",hea
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>"Rs. "+(Number(String(v||0).replace(/,/g,""))||0).toLocaleString("en-IN");
 function status(el,msg,kind=""){el.textContent=msg;el.className="status "+kind;}
+async function checkCoupon(code){
+ const normalized=String(code||"").trim().toUpperCase();
+ if(!normalized)return;
+ try{
+  const result=await api({action:"referral_check_coupon",adminPin,couponCode:normalized});
+  if(result.status==="used"){
+   status($("scanStatus"),"ALREADY SCANNED — This coupon has already been used. Do not redeem it again.","err");
+   $("redeemBtn").disabled=true;
+  }else{
+   status($("scanStatus"),"VALID COUPON — Referrer: "+result.referrerName+". You can continue after checking the buyer details.","ok");
+   $("redeemBtn").disabled=false;
+  }
+ }catch(error){
+  status($("scanStatus"),error.message,"err");
+  $("redeemBtn").disabled=true;
+ }
+}
 async function load(){status($("dashStatus"),"Loading referral records…");try{data=await api({action:"referral_admin_dashboard",adminPin});render();status($("dashStatus"),"Data updated successfully.","ok");}catch(e){status($("dashStatus"),e.message,"err");if(/PIN/i.test(e.message)){adminPin="";$("dashboard").hidden=true;$("login").hidden=false;status($("loginStatus"),e.message,"err");}}}
 function render(){
 $("customersCount").textContent=data.customers.length;$("couponsCount").textContent=data.coupons.length;
@@ -44,7 +61,7 @@ $("startScanner").addEventListener("click",async()=>{
   qrScanner=new Html5Qrcode("qr-reader");
   await qrScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:240,height:240}},async decoded=>{
    $("scanCoupon").value=decoded.trim().toUpperCase();
-   status($("scanStatus"),"Coupon scanned. Enter buyer details and purchase amount.","ok");
+   await checkCoupon(decoded);
    await qrScanner.stop();scannerRunning=false;$("startScanner").textContent="Open camera scanner";
   });
   scannerRunning=true;$("startScanner").textContent="Stop camera";
@@ -52,7 +69,7 @@ $("startScanner").addEventListener("click",async()=>{
  }catch(e){status($("scanStatus"),"Camera unavailable or permission denied. Allow camera access or enter the coupon code manually.","err");}
 });
 $("redeemForm").addEventListener("submit",async e=>{
- e.preventDefault();const b=$("redeemBtn");b.disabled=true;status($("redeemStatus"),"Checking coupon and recording purchase…");
+ e.preventDefault();const b=$("redeemBtn");if(b.disabled)return;b.disabled=true;status($("redeemStatus"),"Checking coupon and recording purchase…");
  try{
   const d=await api({action:"referral_redeem",adminPin,couponCode:$("scanCoupon").value.trim(),buyerName:$("buyerName").value.trim(),buyerPhone:$("buyerPhone").value.trim(),purchaseAmount:Number($("purchaseAmount").value)});
   status($("redeemStatus"),"Success — "+d.referrerName+" earns Rs. "+d.rewardAmount+". Reward is pending cash payment. Give the buyer a bag with the common QR.","ok");
