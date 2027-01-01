@@ -4,6 +4,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "nodemailer": "^6.10.1"
+    "nodemailer": "^6.10.1",
+    "@libsql/client": "^0.15.15"
   }
 }
