@@ -62,6 +62,16 @@ module.exports=async function handler(req,res){
       await d.execute({sql:"INSERT INTO coupons(code,referrer_id) VALUES(?,?)",args:[code,c.id]});
       return json(res,200,{ok:true,coupon:{code,referrerName:c.name,status:"Issued"}});
     }
+    if(action==="referral_check_coupon"){
+      if(!adminOk(p.adminPin))return json(res,401,{ok:false,error:"Staff PIN is incorrect or not configured in Vercel."});
+      const code=clean(p.couponCode).toUpperCase();
+      if(!/^MC-[A-F0-9]{8}$/.test(code))return json(res,400,{ok:false,error:"Scan a valid referral coupon QR code."});
+      const found=await d.execute({sql:"SELECT c.code,c.status,u.name AS referrer_name FROM coupons c JOIN customers u ON u.id=c.referrer_id WHERE c.code=?",args:[code]});
+      if(!found.rows.length)return json(res,404,{ok:false,error:"Coupon not found. This QR is not a valid referral coupon."});
+      const coupon=found.rows[0];
+      if(coupon.status!=="issued")return json(res,200,{ok:true,status:"used",message:"ALREADY SCANNED — This coupon has already been used.",referrerName:coupon.referrer_name});
+      return json(res,200,{ok:true,status:"issued",message:"Coupon is valid and unused.",referrerName:coupon.referrer_name});
+    }
     if(action==="referral_redeem"){
       if(!adminOk(p.adminPin))return json(res,401,{ok:false,error:"Staff PIN is incorrect or not configured in Vercel."});
       const code=clean(p.couponCode).toUpperCase(),buyerName=clean(p.buyerName),buyerPhone=phone(p.buyerPhone),amount=Number(p.purchaseAmount);
