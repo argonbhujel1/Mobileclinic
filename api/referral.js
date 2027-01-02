@@ -169,6 +169,26 @@ module.exports=async function handler(req,res){
       try{await sendCustomerPin(email,c.name,c.phone,pin);}catch(mailError){await d.execute({sql:"UPDATE customers SET email=?,pin_hash=? WHERE id=?",args:[c.email,c.pin_hash,customerId]});throw new Error("Email could not be delivered. Customer login was not changed.");}
       return json(res,200,{ok:true,message:"A new customer PIN has been emailed to "+email+"."});
     }
+    if(action==="referral_admin_clear_all_records"){
+      if(!adminOk(p.adminPin))return json(res,401,{ok:false,error:"Staff PIN is incorrect or not configured."});
+      if(p.confirmPhrase!=="DELETE ALL REFERRAL RECORDS")return json(res,400,{ok:false,error:"The exact confirmation phrase is required. No records were deleted."});
+      const tx=await d.transaction("write");
+      try{
+        const [customers,coupons,rewards]=await Promise.all([
+          tx.execute("SELECT COUNT(*) AS total FROM customers"),
+          tx.execute("SELECT COUNT(*) AS total FROM coupons"),
+          tx.execute("SELECT COUNT(*) AS total FROM rewards")
+        ]);
+        const deleted={customers:Number(customers.rows[0]?.total||0),coupons:Number(coupons.rows[0]?.total||0),rewards:Number(rewards.rows[0]?.total||0)};
+        await tx.execute("DELETE FROM customer_sessions");
+        await tx.execute("DELETE FROM push_subscriptions");
+        await tx.execute("DELETE FROM rewards");
+        await tx.execute("DELETE FROM coupons");
+        await tx.execute("DELETE FROM customers");
+        await tx.commit();
+        return json(res,200,{ok:true,deleted,message:"All referral records and customer access sessions were permanently deleted."});
+      }catch(e){await tx.rollback().catch(()=>{});throw e;}finally{tx.close();}
+    }
     if(action==="referral_admin_dashboard"){
       if(!adminOk(p.adminPin))return json(res,401,{ok:false,error:"Staff PIN is incorrect or not configured."});
       const [customers,coupons,rewards]=await Promise.all([
