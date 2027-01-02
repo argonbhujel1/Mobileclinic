@@ -39,7 +39,7 @@ async function customerFromSession(d,token){if(!token)return null;const tokenHas
 async function sendCustomerPin(email,name,mobile,pin){
  const required=["MAIL_SERVER","MAIL_PORT","MAIL_USERNAME","MAIL_PASSWORD","MAIL_DEFAULT_SENDER"];const missing=required.filter(k=>!process.env[k]);if(missing.length)throw new Error("Missing email settings: "+missing.join(", "));
  const port=Number(process.env.MAIL_PORT)||587;const transporter=nodemailer.createTransport({host:process.env.MAIL_SERVER,port,secure:port===465,requireTLS:String(process.env.MAIL_USE_TLS||"true").toLowerCase()==="true",auth:{user:process.env.MAIL_USERNAME,pass:process.env.MAIL_PASSWORD}});
- await transporter.sendMail({from:process.env.MAIL_DEFAULT_SENDER,to:email,subject:"Your Mobile Clinic customer account PIN",text:"Hello "+name+",\n\nYour Mobile Clinic account is ready.\nMobile: "+mobile+"\nCustomer PIN: "+pin+"\n\nUse your mobile number and PIN to sign in. Keep your PIN private.\n\nMobile Clinic",html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#101b2b"><h2 style="color:#477b31">Welcome to Mobile Clinic</h2><p>Hello '+clean(name)+',</p><p>Your customer account is ready.</p><div style="background:#f2f6ed;padding:18px;border-radius:12px"><p><b>Mobile number:</b> '+mobile+'</p><p><b>Your customer PIN:</b> <span style="font-size:25px;font-weight:bold;letter-spacing:5px">'+pin+'</span></p></div><p>Use your mobile number and PIN to sign in. Keep your PIN private.</p><p>— Mobile Clinic</p></div>'});
+ await transporter.sendMail({from:process.env.MAIL_DEFAULT_SENDER,to:email,subject:"Your Mobile Clinic customer account PIN",text:"Hello "+name+",\n\nYour Mobile Clinic account is ready.\nMobile number: "+mobile+"\nCustomer PIN: "+pin+"\n\nSign in to your Mobile Clinic referral dashboard using your mobile number and this 6-digit PIN. Keep it private.\n\nMobile Clinic"});
 }
 function adminOk(pin){return !!process.env.MC_ADMIN_PIN && String(pin||"")===process.env.MC_ADMIN_PIN;}
 module.exports=async function handler(req,res){
@@ -161,7 +161,7 @@ module.exports=async function handler(req,res){
     if(action==="referral_admin_issue_customer_pin"){
       if(!adminOk(p.adminPin))return json(res,401,{ok:false,error:"Staff PIN is incorrect or not configured."});
       const customerId=clean(p.customerId),email=String(p.email||"").trim().toLowerCase();
-      if(!customerId||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return json(res,400,{ok:false,error:"Enter a valid customer email address."});
+      if(!customerId||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json(res,400,{ok:false,error:"Enter a valid customer email address."});
       const found=await d.execute({sql:"SELECT id,name,phone,email,pin_hash FROM customers WHERE id=?",args:[customerId]});if(!found.rows.length)return json(res,404,{ok:false,error:"Customer not found."});
       const duplicate=await d.execute({sql:"SELECT id FROM customers WHERE email=? AND id<>?",args:[email,customerId]});if(duplicate.rows.length)return json(res,409,{ok:false,error:"This email is already assigned to another customer."});
       const c=found.rows[0],pin=String(crypto.randomInt(100000,1000000)),salt=crypto.randomBytes(16).toString("hex"),pinHash=salt+":"+hashPin(pin,salt);
