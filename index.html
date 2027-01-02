@@ -192,6 +192,58 @@ body{background:radial-gradient(ellipse at 0 25%,#e5f4ff 0,transparent 30%),radi
 .contact-item{border-radius:12px!important}.contact-call{background:linear-gradient(110deg,#75e4ce,#9abaff)!important;color:#09213b!important}
 @media(max-width:760px){.hero{padding-top:52px;padding-bottom:55px}.top{height:68px}}
 
+
+/* 2027 visual refresh — preserve every existing referral, account and admin flow */
+:root{--ink:#091a32;--lime:#a8f05f;--paper:#f4f8ff;--muted:#64748b;--line:#dce7f3;--green:#0c9a78}
+body{font-family:'DM Sans',sans-serif;background:radial-gradient(ellipse at 8% 8%,#e4f2ff 0,transparent 34%),radial-gradient(ellipse at 95% 35%,#ddfff3 0,transparent 30%),#f5f8fd;color:#10243e}
+.top{position:sticky;top:0;z-index:20;height:78px;padding-inline:max(calc((100% - 1180px)/2),5%);background:#ffffffeb;border-bottom:1px solid #dce7f3;backdrop-filter:blur(18px)}
+.brand{font:800 22px Manrope,sans-serif;letter-spacing:-1.2px}.brand img{width:46px;height:46px}.brand span{color:#168c73}
+.top .back{padding:11px 16px;border:1px solid #dce7f3;border-radius:999px;background:#f7fbff;color:#17395b;transition:.2s}
+.top .back:hover{background:#e8f7f1;border-color:#9bdac4;transform:translateY(-2px)}
+.hero{padding:82px 5% 88px;background:radial-gradient(circle at 78% 18%,#a8f05f26,transparent 24%),radial-gradient(circle at 12% 100%,#4aa6ff2b,transparent 33%),linear-gradient(125deg,#07162b,#10365a 60%,#087c75);min-height:390px}
+.hero-inner{max-width:1180px;padding-right:260px}
+.hero h1{font-size:clamp(48px,7vw,82px);letter-spacing:-.075em;line-height:.98}
+.hero h1 em{background:linear-gradient(90deg,#b9f879,#76e5d2,#9cc8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:16px;line-height:1.85;color:#d4e4f2;max-width:670px}
+.hero-kicker{padding:10px 15px;border:1px solid #a8f05f55;background:#a8f05f17;color:#d5ffad}
+.hero-points span{padding:10px 15px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff2c;color:#e8f3fb}
+.hero-mascot{width:205px;height:205px;right:4%}.hero-mascot .phone{border-radius:34px;box-shadow:0 24px 60px #0006}
+.wrap{max-width:1180px;padding:52px 5% 82px}
+.grid{gap:26px}
+.card{border:1px solid #dfe9f4;border-radius:24px;padding:32px;background:linear-gradient(150deg,#fff,#fbfdff);box-shadow:0 22px 65px #0d2b4a0c}
+.card h2{font-size:26px;letter-spacing:-.055em;color:#102b49}
+.sub{font-size:13px;line-height:1.8;color:#687b91}
+.field{gap:9px;margin:17px 0}.field label{font-size:12px;color:#34516e}
+.field input{height:54px;padding:0 16px;border:1px solid #d8e4f0;border-radius:12px;background:#f8fbff;font-size:14px}
+.field input:focus{border-color:#48b99a;box-shadow:0 0 0 4px #48b99a20}
+.btn{min-height:50px;padding:14px 20px;border-radius:12px;background:linear-gradient(110deg,#102d4c,#1d5272);box-shadow:0 7px 18px #0d2b4a16}
+.btn.lime{background:linear-gradient(110deg,#b5f36b,#70dfbd);color:#09233a;box-shadow:0 9px 24px #7bdba844}
+.btn:hover{filter:saturate(1.12);transform:translateY(-2px)}
+.reward-grid{gap:12px}.slab{padding:19px;border-radius:16px;border:1px solid #e0eaf2;background:linear-gradient(145deg,#f0fbf6,#f1f6ff)}
+.slab b{font-size:29px;color:#087d68}
+.note{border-radius:13px;background:#eff9f4;border-left:4px solid #43bd94;padding:16px;color:#365a54}
+details{border:1px solid #e1eaf3;border-radius:14px;padding:15px;background:#f9fbfe}
+details summary{color:#1b4565}
+.coupon-wrap{margin-top:26px}.coupon-preview{max-width:100%;border:0;border-radius:18px;box-shadow:0 22px 55px #102b4926}
+.coupon-actions .btn{min-width:160px}
+#customerDashboard{grid-column:1/-1}
+#customerDashboard table{border-collapse:separate!important;border-spacing:0;width:100%}
+#customerDashboard th{padding:13px 12px;background:#eef5fb;color:#294b68;font-size:11px}
+#customerDashboard td{padding:13px 12px;border-bottom:1px solid #e6edf4;font-size:12px;color:#455d74}
+.contact-card{max-width:1180px;border-radius:24px;padding:38px;background:linear-gradient(135deg,#fff,#f1f8ff 55%,#effcf6);border-color:#dce8f2}
+.contact-heading h2{color:#102b49}.contact-item{border-radius:16px;background:#ffffffde;border-color:#dfebf2}
+.contact-icon{background:#e3f7ee;color:#087d68}
+.contact-call{background:linear-gradient(110deg,#12395b,#1b6480)!important;color:white!important}
+.contact-email{background:linear-gradient(110deg,#b5f36b,#70dfbd)!important;color:#09233a!important}
+.footer{padding:30px 5%;background:linear-gradient(110deg,#07162b,#103b55);color:#d2dfeb}
+.status{font-size:13px}.status.ok{color:#087d52}.status.err{color:#b42318}
+@media(max-width:760px){
+ .top{height:68px}.brand{font-size:19px}.hero{padding:56px 6% 48px}.hero-inner{padding-right:0}.hero h1{font-size:clamp(43px,12vw,62px)}
+ .hero-mascot{margin:24px auto 0}.wrap{padding:28px 5% 55px}.card{padding:23px;border-radius:19px}
+ .contact-card{margin:18px 5% 0;padding:24px 17px}.coupon-preview{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){.top,.top .back,.btn,.contact-item{transition:none!important}}
+
 </style></head>
 <body>
 <header class="top"><a class="brand" href="index.html"><img src="assets/mobile-clinic-logo.svg" alt="Mobile Clinic logo">mobile<span>clinic</span></a><a class="back" href="index.html">← Back to website</a></header>
@@ -281,20 +333,31 @@ const b64ToBytes=value=>{const pad="=".repeat((4-value.length%4)%4);const base=(
 async function enablePush(){const status=$("pushStatus"),button=$("enablePush");button.disabled=true;try{if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("This browser does not support web push notifications.");if(!customerToken)throw new Error("Sign in first to enable notifications.");const config=await api({action:"referral_push_config"});if(!config.publicKey)throw new Error("Push notifications are not configured by Mobile Clinic yet.");const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission was not granted. Enable it in browser settings.");const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});await registration.update().catch(()=>{});const readyRegistration=await navigator.serviceWorker.ready;if(!readyRegistration.active)throw new Error("Notification service is still starting. Please wait a moment and try again.");let subscription=await readyRegistration.pushManager.getSubscription();if(!subscription)subscription=await readyRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(config.publicKey)});await api({action:"referral_push_subscribe",token:customerToken,subscription:subscription.toJSON()});setStatus(status,"Notifications enabled. We will alert you when your referral earns a reward.","ok");button.textContent="Notifications enabled ✓";}catch(e){setStatus(status,e.message,"err");button.disabled=false;}}
 const setStatus=(el,msg,type="")=>{el.textContent=msg;el.className="status "+type;};
 function drawCoupon(code,name){
- const c=$("couponCanvas"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
- x.fillStyle="#101b2b";x.fillRect(0,0,1000,620);
- x.fillStyle="#c4f477";x.fillRect(0,0,1000,16);
- x.fillStyle="#ffffff";x.font="800 34px Arial";x.fillText("MOBILE CLINIC",58,85);
- x.fillStyle="#c4f477";x.font="800 22px Arial";x.fillText("ONE-TIME REFERRAL COUPON",58,145);
- x.fillStyle="#ffffff";x.font="700 58px Arial";x.fillText(code,58,270);
- x.fillStyle="#c4f477";x.fillRect(58,305,884,2);
- x.fillStyle="#ffffff";x.font="600 25px Arial";x.fillText("Referred by: "+name.slice(0,38),58,365);
- x.fillStyle="#d1d9e1";x.font="500 21px Arial";x.fillText("Present this coupon at Mobile Clinic before purchase.",58,425);
- x.fillText("Valid for ONE new customer · ONE use only",58,468);
- x.fillStyle="#c4f477";x.font="700 19px Arial";x.fillText("Reward is paid to the referrer after verified purchase.",58,540);
- x.fillStyle="#91a0af";x.font="500 15px Arial";x.fillText("Coupon has no cash value and is not a discount coupon.",58,580);
+ const c=$("couponCanvas"),x=c.getContext("2d"),W=1200,H=720;
+ c.width=W;c.height=H;x.clearRect(0,0,W,H);
+ const rr=(ctx,px,py,w,h,r)=>{ctx.beginPath();ctx.roundRect(px,py,w,h,r);};
+ const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#07172d");bg.addColorStop(.58,"#10385b");bg.addColorStop(1,"#075d66");
+ rr(x,0,0,W,H,34);x.fillStyle=bg;x.fill();
+ x.save();x.beginPath();x.arc(1110,80,220,0,Math.PI*2);x.fillStyle="#8de7c51a";x.fill();x.beginPath();x.arc(25,710,260,0,Math.PI*2);x.fillStyle="#5a9fff18";x.fill();x.restore();
+ const strip=x.createLinearGradient(0,0,W,0);strip.addColorStop(0,"#b8f36c");strip.addColorStop(1,"#62ddc1");x.fillStyle=strip;rr(x,0,0,W,15,8);x.fill();
+ x.fillStyle="#b9f36b";x.font="800 22px Arial";x.fillText("MOBILE CLINIC  /  REFER & EARN",64,76);
+ x.fillStyle="#fff";x.font="800 48px Arial";x.fillText("ONE-TIME REFERRAL COUPON",64,145);
+ x.fillStyle="#b9f36b";x.font="700 18px Arial";x.fillText("YOUR FRIEND'S GATEWAY TO A REWARD",64,187);
+ rr(x,58,220,730,138,20);x.fillStyle="#ffffff12";x.fill();x.strokeStyle="#b9f36b88";x.lineWidth=2;x.stroke();
+ x.fillStyle="#d6e8f2";x.font="700 17px Arial";x.fillText("COUPON CODE",84,258);
+ x.fillStyle="#fff";x.font="800 54px Arial";x.fillText(String(code).slice(0,18),84,322);
+ x.fillStyle="#b9f36b";x.fillRect(64,390,1072,2);
+ x.fillStyle="#d4e6f2";x.font="600 19px Arial";x.fillText("REFERRED BY",64,444);
+ x.fillStyle="#fff";x.font="800 31px Arial";x.fillText(String(name||"Mobile Clinic customer").slice(0,34),64,488);
+ x.fillStyle="#d7e5f0";x.font="500 20px Arial";x.fillText("Present this coupon at Mobile Clinic before purchase.",64,552);
+ x.fillText("Valid for ONE new customer  •  ONE use only",64,590);
+ rr(x,64,624,690,54,16);x.fillStyle="#b9f36b";x.fill();x.fillStyle="#09243b";x.font="800 17px Arial";x.fillText("REWARD PAID AFTER VERIFIED PURCHASE",86,658);
+ rr(x,850,205,286,286,22);x.fillStyle="#fff";x.fill();
+ x.fillStyle="#0a2742";x.font="800 16px Arial";x.textAlign="center";x.fillText("SCAN AT THE STORE",993,530);x.textAlign="left";
+ x.fillStyle="#d0e1ee";x.font="500 14px Arial";x.fillText("No cash value • Not a discount coupon",64,700);
  const holder=document.createElement("div");holder.style.cssText="position:fixed;left:-9999px;top:-9999px";document.body.appendChild(holder);
- if(window.QRCode){new QRCode(holder,{text:code,width:190,height:190,correctLevel:QRCode.CorrectLevel.H});setTimeout(()=>{const img=holder.querySelector("img")||holder.querySelector("canvas");if(img){x.fillStyle="#fff";x.fillRect(750,160,205,205);x.drawImage(img,758,168,189,189);}holder.remove();},300);}
+ if(window.QRCode){new QRCode(holder,{text:String(code),width:250,height:250,correctLevel:QRCode.CorrectLevel.H});setTimeout(()=>{const img=holder.querySelector("img")||holder.querySelector("canvas");if(img){if(img.tagName==="IMG"&&!img.complete){img.onload=()=>{x.drawImage(img,868,223,250,250);holder.remove();};}else{x.drawImage(img,868,223,250,250);holder.remove();}}else holder.remove();},250);}
+ else holder.remove();
 }
 async function createCoupon(){
  const status=$("customerStatus");status.className="status";status.textContent="Creating your one-time coupon…";
