@@ -167,6 +167,14 @@ body{overflow-x:hidden}
  .field,.field input,.card h2,.slab b,.note{transition:none!important}
 }
 
+
+/* Contact section */
+.contact-card{max-width:1100px;margin:12px auto 0;padding:34px;border:1px solid #dfe8e7;border-radius:22px;background:linear-gradient(135deg,#fff 0%,#f0fbf5 55%,#f3f4ff 100%);box-shadow:0 20px 55px #172b4710;animation:cardReveal .75s ease both}
+.contact-heading{text-align:center;margin-bottom:24px}.contact-kicker{display:inline-block;color:#16845b;font-size:10px;font-weight:900;letter-spacing:.18em}.contact-heading h2{font:800 clamp(25px,4vw,34px) Manrope,sans-serif;letter-spacing:-.05em;margin:9px 0}.contact-heading p{margin:0;color:#687581;font-size:13px;line-height:1.7}
+.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.contact-item{display:flex;align-items:center;gap:13px;min-width:0;padding:17px;border:1px solid #e0eae4;border-radius:14px;background:#ffffffc9;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}.contact-item:hover{transform:translateY(-3px);border-color:#9bd8b7;box-shadow:0 12px 26px #1a684016}.contact-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:#e5f8ec;color:#16845b;font-size:19px}.contact-item small{display:block;color:#718078;font-size:10px;font-weight:800;margin-bottom:4px}.contact-item strong{display:block;overflow-wrap:anywhere;font-size:13px;color:#172b40}.contact-arrow{margin-left:auto;color:#16845b;font-weight:900}.contact-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}.contact-actions a{padding:13px 19px;border-radius:10px;font-size:12px;font-weight:900;transition:transform .2s ease,box-shadow .2s ease}.contact-actions a:hover{transform:translateY(-2px);box-shadow:0 8px 20px #172b471c}.contact-call{background:#172b47;color:#fff}.contact-email{background:#b9f36b;color:#10243a}
+@media(max-width:620px){.contact-card{margin:8px 5% 0;padding:24px 17px}.contact-grid{grid-template-columns:1fr}.contact-item{padding:14px}.contact-actions{display:grid;grid-template-columns:1fr}.contact-actions a{text-align:center}}
+@media(prefers-reduced-motion:reduce){.contact-card,.contact-item,.contact-actions a{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -215,6 +223,18 @@ body{overflow-x:hidden}
 <p class="sub">1. Register after scanning the common bag QR.<br>2. Create a coupon and send its image to a friend.<br>3. Your friend brings the coupon to Mobile Clinic.<br>4. Staff verifies the coupon and enters the bill.<br>5. You collect your cash reward from the store.<br>6. Your friend gets a shopping bag, registers, and can refer a new friend too — even if they return to shop again later.</p>
 </section>
 </div>
+
+
+<section class="contact-card" aria-labelledby="contactTitle">
+  <div class="contact-heading"><span class="contact-kicker">WE'RE HERE TO HELP</span><h2 id="contactTitle">Contact Mobile Clinic</h2><p>Need help with your referral, a phone, or accessories? Reach our team.</p></div>
+  <div class="contact-grid">
+    <a class="contact-item" href="tel:9819378583"><span class="contact-icon">☎</span><span><small>Call us</small><strong>9819378583</strong></span><span class="contact-arrow">↗</span></a>
+    <a class="contact-item" href="tel:9712031505"><span class="contact-icon">☎</span><span><small>Call / alternate number</small><strong>9712031505</strong></span><span class="contact-arrow">↗</span></a>
+    <a class="contact-item" href="mailto:argon@uucc.org.np"><span class="contact-icon">✉</span><span><small>Email</small><strong>argon@uucc.org.np</strong></span><span class="contact-arrow">↗</span></a>
+    <a class="contact-item" href="mailto:bishal2014nir@gmail.com"><span class="contact-icon">✉</span><span><small>Email</small><strong>bishal2014nir@gmail.com</strong></span><span class="contact-arrow">↗</span></a>
+  </div>
+  <div class="contact-actions"><a class="contact-call" href="tel:9819378583">Call Mobile Clinic</a><a class="contact-email" href="mailto:argon@uucc.org.np">Send an email</a></div>
+</section>
 
 </main>
 <footer class="footer">© <span id="year"></span> Mobile Clinic · Referral rewards are subject to purchase verification.</footer>
