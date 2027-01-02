@@ -175,7 +175,23 @@ body{overflow-x:hidden}
 @media(max-width:620px){.contact-card{margin:8px 5% 0;padding:24px 17px}.contact-grid{grid-template-columns:1fr}.contact-item{padding:14px}.contact-actions{display:grid;grid-template-columns:1fr}.contact-actions a{text-align:center}}
 @media(prefers-reduced-motion:reduce){.contact-card,.contact-item,.contact-actions a{animation:none!important;transition:none!important}}
 
-</style>
+
+/* Unified Mobile Clinic redesign — customer referral */
+:root{--ink:#0b1b31;--lime:#75e4ce;--paper:#f3f6fb;--muted:#718096;--line:#e3eaf3;--green:#167c66}
+body{background:radial-gradient(ellipse at 0 25%,#e5f4ff 0,transparent 30%),radial-gradient(ellipse at 100% 55%,#e5fbf5 0,transparent 26%),#f4f7fb;color:#10243a}
+.top{height:76px;box-shadow:0 5px 24px #10243a08}.brand img{width:48px;height:48px}.brand span{color:#397be0}
+.hero{background:radial-gradient(circle at 80% 15%,#4d8dff3b,transparent 25%),radial-gradient(circle at 12% 100%,#62e3d033,transparent 30%),linear-gradient(120deg,#071426,#123152 65%,#10414b);padding-top:68px;padding-bottom:74px}
+.hero h1 em{background:linear-gradient(90deg,#72e6d2,#9abaff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-kicker{border-color:#75e4ce55;background:#75e4ce18;color:#a5f2e5}.hero-kicker:before{background:#75e4ce;box-shadow:0 0 16px #75e4ce}
+.card{border-radius:20px;border-color:#e2eaf3;box-shadow:0 18px 48px #10243a0b}.card:hover{border-color:#b9d4ed;box-shadow:0 22px 55px #10243a14}
+.btn{border-radius:11px;background:linear-gradient(110deg,#102743,#24466b)}.btn.lime{background:linear-gradient(110deg,#75e4ce,#9abaff);color:#09213b}
+.field input{border-radius:10px;background:#f8fbff;border-color:#dce6f0}.field input:focus{border-color:#66cdb9;box-shadow:0 0 0 4px #66cdb926}
+.slab{border-radius:13px;background:linear-gradient(145deg,#eff9f6,#f1f5ff);border-color:#e0eaf0}.slab b{color:#167c66;background:none}
+.note{background:#eff8f6;border-left-color:#42bda7}.footer{background:#071426;color:#aebdd0}
+.contact-card{max-width:1100px;margin:30px auto;padding:30px;border-radius:20px;background:#fff;border:1px solid #e2eaf3;box-shadow:0 18px 48px #10243a0b}
+.contact-item{border-radius:12px!important}.contact-call{background:linear-gradient(110deg,#75e4ce,#9abaff)!important;color:#09213b!important}
+@media(max-width:760px){.hero{padding-top:52px;padding-bottom:55px}.top{height:68px}}
+
 </head>
 <body>
 <header class="top"><a class="brand" href="index.html"><img src="assets/mobile-clinic-logo.svg" alt="Mobile Clinic logo">mobile<span>clinic</span></a><a class="back" href="index.html">← Back to website</a></header>
