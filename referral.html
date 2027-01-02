@@ -88,6 +88,33 @@ body{background:radial-gradient(ellipse at 4% 30%,#dff7e9 0,transparent 28%),rad
 .reward-grid .slab:nth-child(2){background:linear-gradient(145deg,#f1f0ff,#f7f5ff)}.reward-grid .slab:nth-child(3){background:linear-gradient(145deg,#fff5eb,#fffaf4)}.reward-grid .slab:nth-child(4){background:linear-gradient(145deg,#eaf8ff,#f5fbff)}
 @media(max-width:760px){.hero{background-size:220% 220%}.hero-mascot .phone:after{display:none}}
 @media(prefers-reduced-motion:reduce){.hero{animation:none}.hero-mascot .phone:after{animation:none}}
+
+/* Enhanced public-page motion */
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+.hero{position:relative}
+.hero:after{animation:heroHalo 9s ease-in-out infinite alternate}
+.hero:before{animation:heroOrbit 24s linear infinite}
+@keyframes heroHalo{0%{transform:translate3d(0,0,0) scale(.9);opacity:.55}100%{transform:translate3d(-24px,24px,0) scale(1.18);opacity:1}}
+@keyframes heroOrbit{to{transform:rotate(360deg)}}
+@keyframes publicFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes cardReveal{from{opacity:0;transform:translateY(26px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes shineSweep{0%{transform:translateX(-140%) skewX(-18deg)}55%,100%{transform:translateX(240%) skewX(-18deg)}}
+.hero-mascot{animation:publicFloat 3.8s ease-in-out infinite,mascotBob 3.2s ease-in-out infinite}
+.card{position:relative;overflow:hidden;animation:cardReveal .75s cubic-bezier(.2,.7,.2,1) both}
+.grid>.card:nth-child(2){animation-delay:.12s}
+.slab{position:relative;overflow:hidden}
+.slab:after{content:"";position:absolute;inset:-30% auto -30% -55%;width:38%;background:linear-gradient(90deg,transparent,#fff9,transparent);transform:translateX(-140%) skewX(-18deg);pointer-events:none}
+.slab:hover:after{animation:shineSweep .9s ease}
+.hero-points span{transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.hero-points span:hover{transform:translateY(-4px);border-color:#c4f47780;background:#c4f47718}
+.btn{position:relative;overflow:hidden}
+.btn:after{content:"";position:absolute;inset:0 auto 0 -70%;width:45%;background:linear-gradient(90deg,transparent,#ffffff38,transparent);transform:skewX(-18deg);transition:transform .65s ease}
+.btn:hover:after{transform:translateX(330%) skewX(-18deg)}
+.reveal-ready .card{opacity:0;animation:none}
+.reveal-ready .card.is-visible{animation:cardReveal .7s cubic-bezier(.2,.7,.2,1) both}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero:after,.hero:before,.hero-mascot,.card,.slab:after{animation:none!important}.reveal-ready .card{opacity:1}}
+
 </style>
 </head>
 <body>
@@ -136,32 +163,21 @@ body{background:radial-gradient(ellipse at 4% 30%,#dff7e9 0,transparent 28%),rad
 <p class="sub">1. Register after scanning the common bag QR.<br>2. Create a coupon and send its image to a friend.<br>3. Your friend brings the coupon to Mobile Clinic.<br>4. Staff verifies the coupon and enters the bill.<br>5. You collect your cash reward from the store.<br>6. Your friend gets a shopping bag, registers, and can refer a new friend too — even if they return to shop again later.</p>
 </section>
 </div>
-<section class="card admin">
-<details>
-<summary>Staff only · Redeem coupon & record cash payment</summary>
-<p class="sub">Use this section at the shop counter. The staff PIN is checked by the server and is never saved in the browser.</p>
-<form id="redeemForm">
-<div class="field"><label for="adminPin">Staff PIN</label><input id="adminPin" name="adminPin" type="password" inputmode="numeric" autocomplete="off" required></div>
-<div class="field"><label for="couponCode">Coupon code (from image)</label><input id="couponCode" name="couponCode" required placeholder="MC-XXXXXXXX" autocapitalize="characters"></div>
-<div class="admin two">
-<div class="field"><label for="buyerName">New customer's name</label><input id="buyerName" name="buyerName" required></div>
-<div class="field"><label for="buyerPhone">New customer's mobile</label><input id="buyerPhone" name="buyerPhone" type="tel" inputmode="tel" required></div>
-</div>
-<div class="field"><label for="purchaseAmount">Verified bill amount (NPR)</label><input id="purchaseAmount" name="purchaseAmount" type="number" min="500" step="1" required placeholder="e.g. 1500"></div>
-<button class="btn lime wide" id="redeemBtn" type="submit">Verify & redeem coupon</button>
-</form>
-<p class="status" id="redeemStatus" aria-live="polite"></p>
-<div id="paymentArea" style="display:none;margin-top:16px">
-<div class="note" id="rewardSummary"></div>
-<button class="btn wide" id="markPaid" type="button">Confirm cash paid</button>
-<p class="status" id="paymentStatus" aria-live="polite"></p>
-</div>
-</details>
-</section>
+
 </main>
 <footer class="footer">© <span id="year"></span> Mobile Clinic · Referral rewards are subject to purchase verification.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+
+/* Reveal public sections as they enter the viewport. */
+if("IntersectionObserver" in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+ document.documentElement.classList.add("reveal-ready");
+ const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  if(entry.isIntersecting){entry.target.classList.add("is-visible");revealObserver.unobserve(entry.target);}
+ }),{threshold:.12,rootMargin:"0px 0px -35px 0px"});
+ document.querySelectorAll("main .card").forEach(card=>revealObserver.observe(card));
+}
+
 const $=id=>document.getElementById(id);
 const api=async payload=>{const r=await fetch("/api/referral",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok!==true)throw new Error(d.error||"Request failed. Please try again.");return d;};
 let customerId="";
