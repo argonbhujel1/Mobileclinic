@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a31">
+<title>404 — Mobile Clinic</title>
+<link rel="icon" type="image/svg+xml" href="/assets/mobile-clinic-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 12% 15%,#dff7e9 0,transparent 30%),radial-gradient(circle at 90% 85%,#e9e5ff 0,transparent 30%),#f5f7fb;color:#101a31;font-family:'DM Sans',sans-serif}
+main{width:min(620px,100%);text-align:center;padding:clamp(28px,7vw,58px);border:1px solid #e3e9f2;border-radius:28px;background:#ffffffeb;box-shadow:0 28px 90px #172b4717;animation:rise .65s cubic-bezier(.2,.8,.2,1) both}
+.brand{display:inline-flex;align-items:center;gap:10px;font:800 20px Manrope,sans-serif;letter-spacing:-1px}.brand img{width:48px;height:48px;object-fit:contain}.brand span{color:#16845b}
+.code{margin:30px 0 8px;font:800 clamp(76px,19vw,128px)/.9 Manrope,sans-serif;letter-spacing:-.09em;background:linear-gradient(100deg,#16845b,#4779c8,#9b78e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font:800 clamp(24px,5vw,34px) Manrope,sans-serif;letter-spacing:-.05em;margin:18px 0 10px}
+p{color:#68788a;line-height:1.75;margin:0 auto;max-width:440px;font-size:14px}
+.actions{display:flex;justify-content:center;gap:11px;flex-wrap:wrap;margin-top:28px}
+a{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 20px;border-radius:12px;text-decoration:none;font-size:13px;font-weight:800;transition:transform .2s,box-shadow .2s,filter .2s}
+a:hover{transform:translateY(-3px);box-shadow:0 10px 22px #172b4722;filter:brightness(1.04)}
+.primary{background:linear-gradient(110deg,#c9fa79,#8ee7b6);color:#10243a}.secondary{background:#edf2f8;color:#24364e}
+.mark{width:76px;height:76px;border-radius:24px;margin:24px auto 0;display:grid;place-items:center;background:linear-gradient(145deg,#e7f9ed,#e9edff);font-size:34px;animation:bob 3s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head>
+<body><main>
+<a class="brand" href="/"><img src="/assets/mobile-clinic-logo.svg" alt="">mobile<span>clinic</span></a>
+<div class="code">404</div><h1>Oops! This page went missing.</h1><p>The page you are looking for may have moved, been renamed, or is no longer available.</p>
+<div class="mark" aria-hidden="true">🧭</div>
+<div class="actions"><a class="primary" href="/">Go to homepage</a><a class="secondary" href="javascript:location.reload()">Try again</a></div>
+</main></body></html>
