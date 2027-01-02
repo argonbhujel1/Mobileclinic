@@ -174,11 +174,9 @@ module.exports=async function handler(req,res){
       if(p.confirmPhrase!=="DELETE ALL REFERRAL RECORDS")return json(res,400,{ok:false,error:"The exact confirmation phrase is required. No records were deleted."});
       const tx=await d.transaction("write");
       try{
-        const [customers,coupons,rewards]=await Promise.all([
-          tx.execute("SELECT COUNT(*) AS total FROM customers"),
-          tx.execute("SELECT COUNT(*) AS total FROM coupons"),
-          tx.execute("SELECT COUNT(*) AS total FROM rewards")
-        ]);
+        const customers=await tx.execute("SELECT COUNT(*) AS total FROM customers");
+        const coupons=await tx.execute("SELECT COUNT(*) AS total FROM coupons");
+        const rewards=await tx.execute("SELECT COUNT(*) AS total FROM rewards");
         const deleted={customers:Number(customers.rows[0]?.total||0),coupons:Number(coupons.rows[0]?.total||0),rewards:Number(rewards.rows[0]?.total||0)};
         await tx.execute("DELETE FROM customer_sessions");
         await tx.execute("DELETE FROM push_subscriptions");
