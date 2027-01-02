@@ -1,6 +1,7 @@
 const { createClient } = require("@libsql/client");
 const crypto = require("node:crypto");
 const webpush = require("web-push");
+const nodemailer = require("nodemailer");
 
 let client;
 let schemaReady;
@@ -16,8 +17,14 @@ async function ensureSchema() {
       "CREATE TABLE IF NOT EXISTS customers (id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, source TEXT NOT NULL DEFAULT 'Common Bag QR', referred_by_coupon TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
       "CREATE TABLE IF NOT EXISTS coupons (code TEXT PRIMARY KEY, referrer_id TEXT NOT NULL REFERENCES customers(id), status TEXT NOT NULL DEFAULT 'issued' CHECK(status IN ('issued','redeemed')), redeemed_customer_id TEXT, purchase_amount INTEGER, reward_amount INTEGER, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, redeemed_at TEXT)",
       "CREATE TABLE IF NOT EXISTS rewards (id TEXT PRIMARY KEY, coupon_code TEXT NOT NULL UNIQUE REFERENCES coupons(code), referrer_id TEXT NOT NULL REFERENCES customers(id), referred_customer_id TEXT NOT NULL REFERENCES customers(id), purchase_amount INTEGER NOT NULL, amount INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Pending Cash Payment' CHECK(status IN ('Pending Cash Payment','Paid')), paid_at TEXT, paid_by TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
-      "CREATE TABLE IF NOT EXISTS push_subscriptions (id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, subscription_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+      "CREATE TABLE IF NOT EXISTS push_subscriptions (id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, subscription_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+      "CREATE TABLE IF NOT EXISTS customer_sessions (token_hash TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
     ],"write");
+    const columns=await d.execute("PRAGMA table_info(customers)");
+    const names=columns.rows.map(r=>r.name);
+    if(!names.includes("email"))await d.execute("ALTER TABLE customers ADD COLUMN email TEXT");
+    if(!names.includes("pin_hash"))await d.execute("ALTER TABLE customers ADD COLUMN pin_hash TEXT");
+    await d.execute("CREATE UNIQUE INDEX IF NOT EXISTS customers_email_unique ON customers(email) WHERE email IS NOT NULL");
   })().catch(e=>{schemaReady=null;throw e;});
   return schemaReady;
 }
@@ -26,6 +33,14 @@ const phone=v=>String(v??"").replace(/\\D/g,"").replace(/^977/,"").replace(/^0/,
 const id=(prefix,n=12)=>prefix+"-"+crypto.randomBytes(16).toString("hex").slice(0,n).toUpperCase();
 const rewardFor=n=>n>=3000?300:n>=2000?200:n>=1000?100:50;
 const json=(res,status,obj)=>res.status(status).json(obj);
+const hashPin=(pin,salt)=>crypto.scryptSync(pin,salt,64).toString("hex");
+function verifyPin(pin,stored){if(!stored||!stored.includes(":"))return false;const [salt,hash]=stored.split(":");const actual=Buffer.from(hashPin(pin,salt),"hex"),expected=Buffer.from(hash,"hex");return actual.length===expected.length&&crypto.timingSafeEqual(actual,expected);}
+async function customerFromSession(d,token){if(!token)return null;const tokenHash=crypto.createHash("sha256").update(String(token)).digest("hex");const found=await d.execute({sql:"SELECT c.id,c.name,c.phone,c.email FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.expires_at>CURRENT_TIMESTAMP",args:[tokenHash]});return found.rows[0]||null;}
+async function sendCustomerPin(email,name,mobile,pin){
+ const required=["MAIL_SERVER","MAIL_PORT","MAIL_USERNAME","MAIL_PASSWORD","MAIL_DEFAULT_SENDER"];const missing=required.filter(k=>!process.env[k]);if(missing.length)throw new Error("Missing email settings: "+missing.join(", "));
+ const port=Number(process.env.MAIL_PORT)||587;const transporter=nodemailer.createTransport({host:process.env.MAIL_SERVER,port,secure:port===465,requireTLS:String(process.env.MAIL_USE_TLS||"true").toLowerCase()==="true",auth:{user:process.env.MAIL_USERNAME,pass:process.env.MAIL_PASSWORD}});
+ await transporter.sendMail({from:process.env.MAIL_DEFAULT_SENDER,to:email,subject:"Your Mobile Clinic customer account PIN",text:"Hello "+name+",\n\nYour Mobile Clinic account is ready.\nMobile: "+mobile+"\nCustomer PIN: "+pin+"\n\nUse your mobile number and PIN to sign in. Keep your PIN private.\n\nMobile Clinic",html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#101b2b"><h2 style="color:#477b31">Welcome to Mobile Clinic</h2><p>Hello '+clean(name)+',</p><p>Your customer account is ready.</p><div style="background:#f2f6ed;padding:18px;border-radius:12px"><p><b>Mobile number:</b> '+mobile+'</p><p><b>Your customer PIN:</b> <span style="font-size:25px;font-weight:bold;letter-spacing:5px">'+pin+'</span></p></div><p>Use your mobile number and PIN to sign in. Keep your PIN private.</p><p>— Mobile Clinic</p></div>'});
+}
 function adminOk(pin){return !!process.env.MC_ADMIN_PIN && String(pin||"")===process.env.MC_ADMIN_PIN;}
 module.exports=async function handler(req,res){
   res.setHeader("Cache-Control","no-store");
