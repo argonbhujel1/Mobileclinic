@@ -29,7 +29,7 @@ async function ensureSchema() {
   return schemaReady;
 }
 const clean=v=>String(v??"").trim().slice(0,120);
-const phone=v=>String(v??"").replace(/\\D/g,"").replace(/^977/,"").replace(/^0/,"");
+const phone=v=>String(v??"").replace(/\D/g,"").replace(/^977/,"").replace(/^0/,"");
 const id=(prefix,n=12)=>prefix+"-"+crypto.randomBytes(16).toString("hex").slice(0,n).toUpperCase();
 const rewardFor=n=>n>=3000?300:n>=2000?200:n>=1000?100:50;
 const json=(res,status,obj)=>res.status(status).json(obj);
@@ -60,7 +60,7 @@ module.exports=async function handler(req,res){
     }
     if(action==="referral_register"){
       const name=clean(p.name),mobile=phone(p.phone),email=String(p.email||"").trim().toLowerCase();
-      if(!name||mobile.length<9||mobile.length>13||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return json(res,400,{ok:false,error:"Enter your name, valid mobile number and email address."});
+      if(!name||mobile.length<9||mobile.length>13||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json(res,400,{ok:false,error:"Enter your name, valid mobile number and email address."});
       const existing=await d.execute({sql:"SELECT id,name,pin_hash FROM customers WHERE phone=?",args:[mobile]});
       if(existing.rows.length)return json(res,409,{ok:false,error:existing.rows[0].pin_hash?"This mobile number already has an account. Sign in with your customer PIN.":"This mobile number is already registered. Please contact Mobile Clinic staff to activate customer login."});
       const emailUsed=await d.execute({sql:"SELECT id FROM customers WHERE email=?",args:[email]});if(emailUsed.rows.length)return json(res,409,{ok:false,error:"This email is already linked to another customer."});
