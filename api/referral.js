@@ -61,12 +61,11 @@ module.exports=async function handler(req,res){
         const customer=await tx.execute({sql:"SELECT id,name FROM customers WHERE id=?",args:[customerId]});
         if(!customer.rows.length){await tx.rollback();return json(res,404,{ok:false,error:"Customer account not found. Please register again."});}
         const c=customer.rows[0];
-        const previous=await tx.execute({sql:"SELECT code,status FROM coupons WHERE referrer_id=? ORDER BY CASE WHEN status='issued' THEN 0 ELSE 1 END, created_at ASC LIMIT 1",args:[c.id]});
+        const previous=await tx.execute({sql:"SELECT code FROM coupons WHERE referrer_id=? AND status='issued' ORDER BY created_at DESC LIMIT 1",args:[c.id]});
         if(previous.rows.length){
           const existing=previous.rows[0];
           await tx.rollback();
-          if(existing.status!=="issued")return json(res,409,{ok:false,error:"You have already used your one referral coupon. One customer can create only one coupon."});
-          return json(res,200,{ok:true,existing:true,coupon:{code:existing.code,referrerName:c.name,status:"Issued"},message:"You already have your one coupon. No extra coupon was created."});
+          return json(res,200,{ok:true,existing:true,coupon:{code:existing.code,referrerName:c.name,status:"Issued"},message:"You already have an active coupon. Share it with one new customer."});
         }
         const code=id("MC",8);
         await tx.execute({sql:"INSERT INTO coupons(code,referrer_id) VALUES(?,?)",args:[code,c.id]});
@@ -97,10 +96,8 @@ module.exports=async function handler(req,res){
         const c=found.rows[0];
         if(c.status!=="issued"){await tx.rollback();return json(res,409,{ok:false,error:"This coupon has already been used."});}
         if(c.referrer_phone===buyerPhone){await tx.rollback();return json(res,400,{ok:false,error:"Self-referral is not allowed."});}
-        const priorReward=await tx.execute({sql:"SELECT code FROM coupons WHERE referrer_id=? AND status='redeemed' LIMIT 1",args:[c.referrer_id]});
-        if(priorReward.rows.length){await tx.rollback();return json(res,409,{ok:false,error:"This referrer has already used their one referral coupon. Only one successful referral is allowed per customer."});}
         const old=await tx.execute({sql:"SELECT id FROM customers WHERE phone=?",args:[buyerPhone]});
-        if(old.rows.length){await tx.rollback();return json(res,409,{ok:false,error:"This phone number is already registered. Only new customers qualify."});}
+        if(old.rows.length){await tx.rollback();return json(res,409,{ok:false,error:"This phone number is already registered. Only first-time customers qualify."});}
         const buyerId=id("MCC"),rewardId=id("MCR",10),reward=rewardFor(amount);
         await tx.execute({sql:"INSERT INTO customers(id,name,phone,source,referred_by_coupon) VALUES(?,?,?,'Referral coupon',?)",args:[buyerId,buyerName,buyerPhone,code]});
         const changed=await tx.execute({sql:"UPDATE coupons SET status='redeemed',redeemed_customer_id=?,purchase_amount=?,reward_amount=?,redeemed_at=CURRENT_TIMESTAMP WHERE code=? AND status='issued'",args:[buyerId,amount,reward,code]});
