@@ -3,6 +3,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#101b2b;--lime:#c4f477;--paper:#f4f6f2;--muted:#71808b;--line:#e2e8df;--green:#2f7b46;--red:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px 'DM Sans',sans-serif}button,input{font:inherit}.top{height:70px;background:#fff;border-bottom:1px solid var(--line);padding:0 max(calc((100% - 1200px)/2),5%);display:flex;align-items:center;justify-content:space-between}.brand{font:800 21px Manrope,sans-serif;letter-spacing:-1px}.brand span{color:#789d45}.top a{color:#63717c;text-decoration:none;font-size:12px;font-weight:700}.wrap{max-width:1200px;margin:auto;padding:34px 5% 70px}.heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:24px}h1{font:800 34px Manrope,sans-serif;letter-spacing:-1.8px;margin:0 0 6px}.muted{color:var(--muted);font-size:13px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:18px}.login{max-width:440px;margin:45px auto}.field{display:grid;gap:7px;margin:16px 0}.field label{font-size:12px;font-weight:800}.field input{height:48px;border:1px solid #d5ded2;border-radius:7px;padding:0 13px}.btn{border:0;border-radius:7px;background:var(--ink);color:white;font-weight:800;padding:12px 16px;cursor:pointer}.btn.lime{background:var(--lime);color:var(--ink)}.btn:disabled{opacity:.55;cursor:wait}.wide{width:100%}.status{font-size:12px;min-height:18px;color:var(--muted);margin-top:12px}.err{color:var(--red)}.ok{color:var(--green)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:11px;padding:17px}.stat small{display:block;color:var(--muted);font-weight:700}.stat b{display:block;font:800 28px Manrope,sans-serif;margin-top:7px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{background:#e9eee5;color:#35434c}.tab.active{background:var(--ink);color:#fff}.panel{display:none}.panel.active{display:block}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf0eb;font-size:12px;vertical-align:middle}th{color:#64727c;font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:#fafbf9}td strong{font-size:12px}.pill{display:inline-block;padding:5px 8px;border-radius:20px;background:#eef2eb;font-size:10px;font-weight:800}.pill.pending{background:#fff2d9;color:#8b5a00}.pill.paid{background:#e8f5eb;color:#28733b}.empty{text-align:center;padding:30px;color:var(--muted)}.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.toolbar h2{font:800 19px Manrope;margin:0}@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.heading{align-items:start;flex-direction:column}.wrap{padding:25px 4%}.card{padding:16px}h1{font-size:29px}} 
+
+/* Celebration and feedback motion */
+@keyframes popIn{0%{opacity:0;transform:translateY(18px) scale(.86)}70%{transform:translateY(-3px) scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes checkDraw{to{stroke-dashoffset:0}}
+@keyframes ringPulse{0%{transform:scale(.6);opacity:0}55%{opacity:1}100%{transform:scale(1.12);opacity:0}}
+@keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(-105vh) rotate(680deg);opacity:0}}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(47,123,70,0)}50%{box-shadow:0 0 0 7px rgba(47,123,70,.12)}}
+.success-overlay{position:fixed;inset:0;z-index:9999;background:rgba(8,18,28,.72);backdrop-filter:blur(7px);display:grid;place-items:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .22s ease}.success-overlay.show{opacity:1;pointer-events:auto}.success-box{position:relative;overflow:hidden;width:min(460px,100%);background:#fff;border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 24px 90px rgba(0,0,0,.3);animation:popIn .48s cubic-bezier(.2,.8,.2,1) both}.success-icon{width:94px;height:94px;margin:0 auto 18px;border-radius:50%;background:#eaf8ed;display:grid;place-items:center;position:relative}.success-icon:before{content:"";position:absolute;inset:-9px;border:2px solid #8fd49b;border-radius:50%;animation:ringPulse 1.2s ease-out infinite}.success-icon svg{width:48px;height:48px;stroke:#238342;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}.success-icon path{stroke-dasharray:48;stroke-dashoffset:48;animation:checkDraw .55s .2s ease forwards}.success-kicker{font-size:11px;font-weight:900;letter-spacing:2px;color:#39824b}.success-box h2{font:800 25px Manrope,sans-serif;margin:8px 0}.success-box p{color:#6d7b84;margin:8px 0}.reward-amount{font:800 42px Manrope,sans-serif;color:#267a40;margin:14px 0 4px;letter-spacing:-2px}.success-detail{background:#f3f7f1;border:1px solid #e2ecdf;border-radius:12px;padding:13px;margin:16px 0;font-size:13px;line-height:1.7}.success-close{min-width:140px;margin-top:5px}.confetti-piece{position:fixed;top:105vh;z-index:10000;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:floatUp var(--duration,2.8s) cubic-bezier(.15,.7,.25,1) forwards}.success-overlay:not(.show) .success-box{animation:none}.status.err{animation:shakeX .32s ease}.status.ok{animation:glowPulse .65s ease}.stat{transition:transform .2s ease,box-shadow .2s ease}.stat:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(16,27,43,.08)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style></head><body>
 <header class="top"><div class="brand">mobile<span>clinic</span> <small style="font:700 10px 'DM Sans';color:#7c8992;letter-spacing:1px">ADMIN</small></div><a href="/referral">CUSTOMER REFERRAL ↗</a></header>
 <main class="wrap">
@@ -17,6 +27,8 @@
 <section id="customers" class="card panel"><div class="toolbar"><h2>Registered customers</h2></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Customer ID</th><th>Registered</th><th>Source</th></tr></thead><tbody id="customersBody"></tbody></table></div></section>
 <p id="dashStatus" class="status" aria-live="polite"></p>
 </section></main>
+<div id="successOverlay" class="success-overlay" role="dialog" aria-modal="true" aria-labelledby="successTitle" aria-hidden="true"><div class="success-box"><div class="success-icon"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M11 27l10 10L42 15"/></svg></div><div class="success-kicker">MOBILE CLINIC • REFERRAL REWARD</div><h2 id="successTitle">Coupon redeemed!</h2><p id="successName">Referral verified successfully</p><div class="reward-amount" id="successAmount">Rs. 0</div><div class="success-detail" id="successDetail">Reward added to pending cash payments.</div><button class="btn lime success-close" id="successClose" type="button">Awesome!</button></div></div>
+
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);let adminPin="";let data={customers:[],coupons:[],rewards:[]};
@@ -24,6 +36,21 @@ const api=async payload=>{const r=await fetch("/api/referral",{method:"POST",hea
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>"Rs. "+(Number(String(v||0).replace(/,/g,""))||0).toLocaleString("en-IN");
 function status(el,msg,kind=""){el.textContent=msg;el.className="status "+kind;}
+function showSuccess(referrerName,rewardAmount,buyerName){
+ const overlay=$("successOverlay");
+ $("successName").textContent=(referrerName||"Referrer")+" earns a cash reward"+(buyerName?" for referring "+buyerName:"")+".";
+ const target=Number(rewardAmount)||0;const amount=$("successAmount");const start=performance.now();const duration=850;
+ function tick(now){const p=Math.min(1,(now-start)/duration);amount.textContent="Rs. "+Math.round(target*(1-Math.pow(1-p,3))).toLocaleString("en-IN");if(p<1)requestAnimationFrame(tick);}
+ amount.textContent="Rs. 0";requestAnimationFrame(tick);
+ $("successDetail").textContent="Reward is now pending cash payment. Hand the buyer a bag with the common referral QR.";overlay.classList.add("show");overlay.setAttribute("aria-hidden","false");
+ for(let i=0;i<64;i++){const bit=document.createElement("i");bit.className="confetti-piece";bit.style.left=(Math.random()*100)+"vw";bit.style.background=["#c4f477","#2f7b46","#f4b942","#4da6d8","#f17b66"][i%5];bit.style.setProperty("--duration",(2+Math.random()*1.8)+"s");bit.style.animationDelay=(Math.random()*.45)+"s";bit.style.width=(6+Math.random()*7)+"px";bit.style.height=(9+Math.random()*10)+"px";document.body.appendChild(bit);setTimeout(()=>bit.remove(),4500);}
+ $("successClose").focus();
+}
+function closeSuccess(){const overlay=$("successOverlay");overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true");}
+$("successClose").addEventListener("click",closeSuccess);
+$("successOverlay").addEventListener("click",e=>{if(e.target===$("successOverlay"))closeSuccess();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("successOverlay").classList.contains("show"))closeSuccess();});
+
 async function checkCoupon(code){
  const normalized=String(code||"").trim().toUpperCase();
  if(!normalized)return;
@@ -72,7 +99,8 @@ $("redeemForm").addEventListener("submit",async e=>{
  e.preventDefault();const b=$("redeemBtn");if(b.disabled)return;b.disabled=true;status($("redeemStatus"),"Checking coupon and recording purchase…");
  try{
   const d=await api({action:"referral_redeem",adminPin,couponCode:$("scanCoupon").value.trim(),buyerName:$("buyerName").value.trim(),buyerPhone:$("buyerPhone").value.trim(),purchaseAmount:Number($("purchaseAmount").value)});
-  status($("redeemStatus"),"Success — "+d.referrerName+" earns Rs. "+d.rewardAmount+". Reward is pending cash payment. Give the buyer a bag with the common QR.","ok");
+  status($("redeemStatus"),"Coupon redeemed successfully. Celebration opened.","ok");
+  showSuccess(d.referrerName,d.rewardAmount,$("buyerName").value.trim());
   $("redeemForm").reset();await load();
  }catch(e){status($("redeemStatus"),e.message,"err");}finally{b.disabled=false;}
 });
