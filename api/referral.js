@@ -24,6 +24,8 @@ async function ensureSchema() {
     const names=columns.rows.map(r=>r.name);
     if(!names.includes("email"))await d.execute("ALTER TABLE customers ADD COLUMN email TEXT");
     if(!names.includes("pin_hash"))await d.execute("ALTER TABLE customers ADD COLUMN pin_hash TEXT");
+    if(!names.includes("requested_service"))await d.execute("ALTER TABLE customers ADD COLUMN requested_service TEXT");
+    if(!names.includes("quoted_price"))await d.execute("ALTER TABLE customers ADD COLUMN quoted_price INTEGER");
     await d.execute("CREATE UNIQUE INDEX IF NOT EXISTS customers_email_unique ON customers(email) WHERE email IS NOT NULL");
   })().catch(e=>{schemaReady=null;throw e;});
   return schemaReady;
@@ -40,6 +42,21 @@ async function sendCustomerPin(email,name,mobile,pin){
  const required=["MAIL_SERVER","MAIL_PORT","MAIL_USERNAME","MAIL_PASSWORD","MAIL_DEFAULT_SENDER"];const missing=required.filter(k=>!process.env[k]);if(missing.length)throw new Error("Missing email settings: "+missing.join(", "));
  const port=Number(process.env.MAIL_PORT)||587;const transporter=nodemailer.createTransport({host:process.env.MAIL_SERVER,port,secure:port===465,requireTLS:String(process.env.MAIL_USE_TLS||"true").toLowerCase()==="true",auth:{user:process.env.MAIL_USERNAME,pass:process.env.MAIL_PASSWORD}});
  await transporter.sendMail({from:process.env.MAIL_DEFAULT_SENDER,to:email,subject:"Your Mobile Clinic customer account PIN",text:"Hello "+name+",\n\nYour Mobile Clinic account is ready.\nMobile number: "+mobile+"\nCustomer PIN: "+pin+"\n\nSign in to your Mobile Clinic referral dashboard using your mobile number and this 6-digit PIN. Keep it private.\n\nMobile Clinic"});
+}
+async function sendWhatsAppTemplate(to,templateName,parameters){
+ const required=["WA_ACCESS_TOKEN","WA_PHONE_NUMBER_ID","WA_GRAPH_API_VERSION"];
+ const missing=required.filter(k=>!process.env[k]);
+ if(missing.length||!templateName)return {sent:false,reason:"not_configured"};
+ const recipient=String(to||"").replace(/\D/g,"").replace(/^0/,"");
+ const e164=recipient.startsWith("977")?recipient:"977"+recipient;
+ if(!/^977[0-9]{9,10}$/.test(e164))return {sent:false,reason:"invalid_recipient"};
+ const response=await fetch("https://graph.facebook.com/"+process.env.WA_GRAPH_API_VERSION+"/"+process.env.WA_PHONE_NUMBER_ID+"/messages",{
+  method:"POST",headers:{"Authorization":"Bearer "+process.env.WA_ACCESS_TOKEN,"Content-Type":"application/json"},
+  body:JSON.stringify({messaging_product:"whatsapp",to:e164,type:"template",template:{name:templateName,language:{code:process.env.WA_TEMPLATE_LANGUAGE||"en"},components:[{type:"body",parameters:parameters.map(value=>({type:"text",text:String(value??"")}))}]}})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok){console.error("WhatsApp template delivery failed",{status:response.status,error:result.error?.message||"Unknown Meta API error",templateName});return {sent:false,reason:"delivery_failed"};}
+ return {sent:true,messageId:result.messages?.[0]?.id||null};
 }
 function adminOk(pin){return !!process.env.MC_ADMIN_PIN && String(pin||"")===process.env.MC_ADMIN_PIN;}
 module.exports=async function handler(req,res){
@@ -59,17 +76,18 @@ module.exports=async function handler(req,res){
       return json(res,200,{ok:true,message:"Push notifications enabled."});
     }
     if(action==="referral_register"){
-      const name=clean(p.name),mobile=phone(p.phone),email=String(p.email||"").trim().toLowerCase();
-      if(!name||mobile.length<9||mobile.length>13||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json(res,400,{ok:false,error:"Enter your name, valid mobile number and email address."});
+      const name=clean(p.name),mobile=phone(p.phone),email=String(p.email||"").trim().toLowerCase(),service=clean(p.service),quotedPrice=Number(p.price);
+      if(!name||mobile.length<9||mobile.length>13||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!service||!Number.isSafeInteger(quotedPrice)||quotedPrice<0||p.whatsappConsent!==true)return json(res,400,{ok:false,error:"Enter your details, service, price and agree to receive WhatsApp updates."});
       const existing=await d.execute({sql:"SELECT id,name,pin_hash FROM customers WHERE phone=?",args:[mobile]});
       if(existing.rows.length)return json(res,409,{ok:false,error:existing.rows[0].pin_hash?"This mobile number already has an account. Sign in with your customer PIN.":"This mobile number is already registered. Please contact Mobile Clinic staff to activate customer login."});
       const emailUsed=await d.execute({sql:"SELECT id FROM customers WHERE email=?",args:[email]});if(emailUsed.rows.length)return json(res,409,{ok:false,error:"This email is already linked to another customer."});
       const customerId=id("MCC"),pin=String(crypto.randomInt(100000,1000000)),salt=crypto.randomBytes(16).toString("hex"),pinHash=salt+":"+hashPin(pin,salt);
-      await d.execute({sql:"INSERT INTO customers(id,name,phone,email,pin_hash,source) VALUES(?,?,?,?,?,?)",args:[customerId,name,mobile,email,pinHash,"Common Bag QR"]});
+      await d.execute({sql:"INSERT INTO customers(id,name,phone,email,pin_hash,source,requested_service,quoted_price) VALUES(?,?,?,?,?,?,?,?)",args:[customerId,name,mobile,email,pinHash,"Common Bag QR",service,quotedPrice]});
       try{await sendCustomerPin(email,name,mobile,pin);}catch(mailError){console.error("Customer PIN SMTP delivery failed",{message:mailError?.message,code:mailError?.code,command:mailError?.command,responseCode:mailError?.responseCode,response:mailError?.response,host:process.env.MAIL_SERVER,port:process.env.MAIL_PORT,secure:Number(process.env.MAIL_PORT)===465,requireTLS:String(process.env.MAIL_USE_TLS||"true").toLowerCase()==="true"});await d.execute({sql:"DELETE FROM customers WHERE id=?",args:[customerId]});throw new Error("Could not send your customer PIN email. Check the email settings or try again later.");}
+      const whatsapp=await sendWhatsAppTemplate(mobile,process.env.WA_TEMPLATE_REGISTER,[name,service,"NPR "+quotedPrice.toLocaleString("en-IN")]);
       const token=crypto.randomBytes(32).toString("hex"),tokenHash=crypto.createHash("sha256").update(token).digest("hex"),expires=new Date(Date.now()+30*86400000).toISOString();
       await d.execute({sql:"INSERT INTO customer_sessions(token_hash,customer_id,expires_at) VALUES(?,?,?)",args:[tokenHash,customerId,expires]});
-      return json(res,200,{ok:true,customerId,name,token,credentialEmail:email,message:"Your customer PIN has been sent to your email."});
+      return json(res,200,{ok:true,customerId,name,token,credentialEmail:email,whatsapp,message:"Your customer PIN has been sent to your email."});
     }
     if(action==="referral_customer_login"){
       const mobile=phone(p.phone),pin=String(p.pin||"");if(mobile.length<9||mobile.length>13||!/^\\d{6}$/.test(pin))return json(res,400,{ok:false,error:"Enter your registered mobile number and 6-digit PIN."});
@@ -149,7 +167,9 @@ module.exports=async function handler(req,res){
             for(const row of subs.rows){try{await webpush.sendNotification(JSON.parse(row.subscription_json),payload);pushSent++;}catch(pushError){if(pushError.statusCode===404||pushError.statusCode===410)await d.execute({sql:"DELETE FROM push_subscriptions WHERE id=?",args:[row.id]});else console.error("Push delivery failed:",pushError.message);}}
           }catch(pushError){console.error("Referral push notification error:",pushError.message);}
         }
-        return json(res,200,{ok:true,rewardId,referrerName:c.referrer_name,rewardAmount:reward,purchaseAmount:amount,newCustomerId:buyerId,pushSent,message:"Coupon redeemed. Reward is pending cash payment."});
+        const waReferrer=await sendWhatsAppTemplate(c.referrer_phone,process.env.WA_TEMPLATE_REWARD,[c.referrer_name,buyerName,"NPR "+amount.toLocaleString("en-IN"),"NPR "+reward.toLocaleString("en-IN"),code]);
+        const waAdmin=await sendWhatsAppTemplate(process.env.WA_ADMIN_PHONE,process.env.WA_TEMPLATE_ADMIN_REDEMPTION,[c.referrer_name,buyerName,buyerPhone,"NPR "+amount.toLocaleString("en-IN"),"NPR "+reward.toLocaleString("en-IN"),code]);
+        return json(res,200,{ok:true,rewardId,referrerName:c.referrer_name,rewardAmount:reward,purchaseAmount:amount,newCustomerId:buyerId,pushSent,whatsapp:{referrer:waReferrer,admin:waAdmin},message:"Coupon redeemed. Reward is pending cash payment."});
       }catch(e){await tx.rollback().catch(()=>{});throw e;}finally{tx.close();}
     }
     if(action==="referral_pay_reward"){
