@@ -80,11 +80,14 @@
 <form id="registerForm">
 <div class="field"><label for="customerName">Your full name</label><input id="customerName" name="name" autocomplete="name" maxlength="80" required placeholder="Enter your name"></div>
 <div class="field"><label for="customerPhone">Your mobile number</label><input id="customerPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="98XXXXXXXX"></div>
+<div class="field"><label for="customerEmail">Your Gmail / email address</label><input id="customerEmail" name="email" type="email" autocomplete="email" required placeholder="you@gmail.com"></div>
 <button class="btn lime wide" id="registerBtn" type="submit">Get my referral coupon</button>
 </form>
+<details style="margin-top:18px"><summary style="font-weight:800;cursor:pointer">Already registered? Sign in</summary>
+<form id="customerLoginForm"><div class="field"><label for="loginPhone">Registered mobile number</label><input id="loginPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="98XXXXXXXX"></div>
+<div class="field"><label for="loginPin">6-digit customer PIN</label><input id="loginPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="current-password" required placeholder="Enter PIN from your email"></div>
+<button class="btn wide" id="customerLoginBtn" type="submit">Sign in to my account</button></form><p class="small">Your customer PIN was sent to the email address you provided when registering.</p></details>
 <p class="status" id="customerStatus" aria-live="polite"></p>
-<button class="btn wide" id="enablePush" type="button" style="display:none">Enable reward notifications</button>
-<p class="status" id="pushStatus" aria-live="polite"></p>
 <div id="couponArea" class="coupon-wrap">
 <div class="divider"></div><h2>Your referral coupon</h2><p class="sub">Share this image with one new friend. Each coupon can be redeemed once. After it is used, you can come back and create another coupon for someone new.</p>
 <canvas id="couponCanvas" class="coupon-preview" width="1000" height="620" aria-label="Your digital Mobile Clinic referral coupon"></canvas>
@@ -93,6 +96,12 @@
 <p class="note">Returning customers can keep referring new people. You can have one active coupon at a time; after it is redeemed, create a fresh coupon for another first-time customer.</p>
 </div>
 </section>
+<section class="card" id="customerDashboard" style="display:none;grid-column:1/-1">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 id="welcomeCustomer">My referral dashboard</h2><p class="sub" id="customerAccountInfo" style="margin:4px 0 0"></p></div><button class="btn" type="button" id="customerLogout">Sign out</button></div>
+<div class="reward-grid"><div class="slab"><small>Total referrals</small><b id="walletReferrals">0</b></div><div class="slab"><small>Total earned</small><b id="walletEarned">Rs. 0</b></div><div class="slab"><small>Pending cash</small><b id="walletPending">Rs. 0</b></div><div class="slab"><small>Cash paid</small><b id="walletPaid">Rs. 0</b></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn lime" type="button" id="walletCreateCoupon">Create / show my coupon</button><button class="btn" type="button" id="enablePush">Enable reward notifications</button></div><p class="status" id="pushStatus" aria-live="polite"></p>
+<h2 style="margin-top:24px">Reward history</h2><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:520px"><thead><tr><th align="left">Coupon</th><th align="left">Purchase</th><th align="left">Reward</th><th align="left">Status</th><th align="left">Date</th></tr></thead><tbody id="walletRewardsBody"></tbody></table></div>
+<h2 style="margin-top:24px">Coupon history</h2><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:440px"><thead><tr><th align="left">Coupon</th><th align="left">Status</th><th align="left">Created</th><th align="left">Redeemed</th></tr></thead><tbody id="walletCouponsBody"></tbody></table></div></section>
 <section class="card">
 <h2>Cash reward slabs</h2><p class="sub">Your reward is based on your referred friend's verified bill amount.</p>
 <div class="reward-grid">
@@ -135,10 +144,11 @@
 <script>
 const $=id=>document.getElementById(id);
 const api=async payload=>{const r=await fetch("/api/referral",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok!==true)throw new Error(d.error||"Request failed. Please try again.");return d;};
-let customerId=localStorage.getItem("mcReferralCustomerId")||"";
+let customerId="";
+let customerToken=localStorage.getItem("mcReferralToken")||"";
 let currentCoupon=null;let currentRewardId="";
 const b64ToBytes=value=>{const pad="=".repeat((4-value.length%4)%4);const base=(value+pad).replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(base),c=>c.charCodeAt(0));};
-async function enablePush(){const status=$("pushStatus"),button=$("enablePush");button.disabled=true;try{if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("This browser does not support web push notifications.");if(!customerId)throw new Error("Register first to enable notifications.");const config=await api({action:"referral_push_config"});if(!config.publicKey)throw new Error("Push notifications are not configured by Mobile Clinic yet.");const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission was not granted. Enable it in browser settings.");const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});await registration.update().catch(()=>{});const readyRegistration=await navigator.serviceWorker.ready;if(!readyRegistration.active)throw new Error("Notification service is still starting. Please wait a moment and try again.");let subscription=await readyRegistration.pushManager.getSubscription();if(!subscription)subscription=await readyRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(config.publicKey)});await api({action:"referral_push_subscribe",customerId,subscription:subscription.toJSON()});setStatus(status,"Notifications enabled. We will alert you when your referral earns a reward.","ok");button.textContent="Notifications enabled ✓";}catch(e){setStatus(status,e.message,"err");button.disabled=false;}}
+async function enablePush(){const status=$("pushStatus"),button=$("enablePush");button.disabled=true;try{if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("This browser does not support web push notifications.");if(!customerToken)throw new Error("Sign in first to enable notifications.");const config=await api({action:"referral_push_config"});if(!config.publicKey)throw new Error("Push notifications are not configured by Mobile Clinic yet.");const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission was not granted. Enable it in browser settings.");const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});await registration.update().catch(()=>{});const readyRegistration=await navigator.serviceWorker.ready;if(!readyRegistration.active)throw new Error("Notification service is still starting. Please wait a moment and try again.");let subscription=await readyRegistration.pushManager.getSubscription();if(!subscription)subscription=await readyRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(config.publicKey)});await api({action:"referral_push_subscribe",token:customerToken,subscription:subscription.toJSON()});setStatus(status,"Notifications enabled. We will alert you when your referral earns a reward.","ok");button.textContent="Notifications enabled ✓";}catch(e){setStatus(status,e.message,"err");button.disabled=false;}}
 const setStatus=(el,msg,type="")=>{el.textContent=msg;el.className="status "+type;};
 function drawCoupon(code,name){
  const c=$("couponCanvas"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
@@ -159,18 +169,27 @@ function drawCoupon(code,name){
 async function createCoupon(){
  const status=$("customerStatus");status.className="status";status.textContent="Creating your one-time coupon…";
  
- try{const d=await api({action:"referral_create_coupon",customerId});currentCoupon=d.coupon;drawCoupon(currentCoupon.code,currentCoupon.referrerName||$("customerName").value);$("couponArea").classList.add("show");setStatus(status,"Your coupon is ready. Share it with a new friend and earn when they make a qualifying purchase.","ok");}
+ try{const d=await api({action:"referral_create_coupon",token:customerToken});currentCoupon=d.coupon;drawCoupon(currentCoupon.code,currentCoupon.referrerName||$("customerName").value);$("couponArea").classList.add("show");setStatus(status,"Your coupon is ready. Share it with a new friend and earn when they make a qualifying purchase.","ok");}
  catch(e){setStatus(status,e.message,"err");}
  
 }
 $("registerForm").addEventListener("submit",async e=>{
- e.preventDefault();const btn=$("registerBtn"),status=$("customerStatus");btn.disabled=true;setStatus(status,"Registering your details…");
- try{const d=await api({action:"referral_register",name:$("customerName").value.trim(),phone:$("customerPhone").value.trim()});customerId=d.customerId;localStorage.setItem("mcReferralCustomerId",customerId);$("customerName").value=d.name||$("customerName").value;$("registerForm").style.display="none";$("enablePush").style.display="block";setStatus(status,"You are registered. Create a coupon for one friend.","ok");await createCoupon();}
- catch(err){setStatus(status,err.message,"err");}
- finally{btn.disabled=false;}
+ e.preventDefault();const btn=$("registerBtn"),status=$("customerStatus");btn.disabled=true;setStatus(status,"Creating your account and emailing your customer PIN…");
+ try{const d=await api({action:"referral_register",name:$("customerName").value.trim(),phone:$("customerPhone").value.trim(),email:$("customerEmail").value.trim()});customerId=d.customerId;customerToken=d.token;localStorage.setItem("mcReferralToken",customerToken);$("customerName").value=d.name||$("customerName").value;$("registerForm").style.display="none";setStatus(status,"Account created. Your 6-digit PIN has been sent to "+d.credentialEmail+".","ok");await createCoupon();await loadCustomerDashboard();}
+ catch(err){setStatus(status,err.message,"err");}finally{btn.disabled=false;}
 });
-
+async function loadCustomerDashboard(){
+ if(!customerToken)return;try{const d=await api({action:"referral_customer_dashboard",token:customerToken});$("customerDashboard").style.display="block";$("welcomeCustomer").textContent="Welcome, "+d.customer.name;$("customerAccountInfo").textContent=d.customer.phone+" · "+d.customer.email;$("walletReferrals").textContent=d.stats.referrals;$("walletEarned").textContent="Rs. "+Number(d.stats.earned).toLocaleString("en-IN");$("walletPending").textContent="Rs. "+Number(d.stats.pending).toLocaleString("en-IN");$("walletPaid").textContent="Rs. "+Number(d.stats.paid).toLocaleString("en-IN");
+ const safe=v=>String(v??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+ $("walletRewardsBody").innerHTML=d.rewards.length?d.rewards.map(r=>"<tr><td>"+safe(r.Coupon_Code)+"</td><td>Rs. "+Number(r.Purchase_Amount).toLocaleString("en-IN")+"</td><td>Rs. "+Number(r.Reward_Amount).toLocaleString("en-IN")+"</td><td>"+safe(r.Status)+"</td><td>"+safe(r.Created_At)+"</td></tr>").join(""):"<tr><td colspan=5>No rewards yet.</td></tr>";
+ $("walletCouponsBody").innerHTML=d.coupons.length?d.coupons.map(c=>"<tr><td>"+safe(c.Coupon_Code)+"</td><td>"+safe(c.Status)+"</td><td>"+safe(c.Created_At)+"</td><td>"+safe(c.Redeemed_At||"—")+"</td></tr>").join(""):"<tr><td colspan=4>No coupons yet.</td></tr>";
+ }catch(e){if(/session expired/i.test(e.message)){localStorage.removeItem("mcReferralToken");customerToken="";}}
+}
+$("customerLoginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("customerLoginBtn");b.disabled=true;setStatus($("customerStatus"),"Signing in…");try{const d=await api({action:"referral_customer_login",phone:$("loginPhone").value.trim(),pin:$("loginPin").value.trim()});customerToken=d.token;localStorage.setItem("mcReferralToken",customerToken);$("registerForm").style.display="none";setStatus($("customerStatus"),"Welcome back, "+d.name+".","ok");await loadCustomerDashboard();}catch(err){setStatus($("customerStatus"),err.message,"err");}finally{b.disabled=false;}});
+$("customerLogout").addEventListener("click",()=>{localStorage.removeItem("mcReferralToken");customerToken="";customerId="";$("customerDashboard").style.display="none";$("registerForm").style.display="block";setStatus($("customerStatus"),"You have signed out.");});
+$("walletCreateCoupon").addEventListener("click",createCoupon);
 $("enablePush").addEventListener("click",enablePush);
+if(customerToken){$("registerForm").style.display="none";loadCustomerDashboard();}
 function couponBlob(){return new Promise(resolve=>$("couponCanvas").toBlob(resolve,"image/png"));}
 $("downloadCoupon").addEventListener("click",async()=>{const blob=await couponBlob();if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentCoupon?.code||"mobile-clinic-coupon")+".png";a.click();URL.revokeObjectURL(url);});
 $("shareCoupon").addEventListener("click",async()=>{const blob=await couponBlob();if(!blob)return;const file=new File([blob],(currentCoupon?.code||"mobile-clinic-coupon")+".png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:"Mobile Clinic referral coupon",text:"Bring this one-time referral coupon to Mobile Clinic."});else $("downloadCoupon").click();}catch(e){if(e.name!=="AbortError")$("downloadCoupon").click();}});
