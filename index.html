@@ -2,80 +2,330 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071426">
-<meta name="description" content="Mobile Clinic, Urlabari — smartphones, accessories, repair support and referral rewards.">
-<title>Mobile Clinic — Your Tech, Our Care</title>
-<link rel="icon" type="image/svg+xml" href="/assets/mobile-clinic-logo.svg">
+<meta name="theme-color" content="#101b2b">
+<meta name="description" content="Refer a friend to Mobile Clinic and earn a cash reward after their verified purchase.">
+<title>Refer & Earn — Mobile Clinic</title>
+<link rel="icon" type="image/svg+xml" href="assets/mobile-clinic-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#071426;--navy2:#102641;--blue:#4d8dff;--cyan:#62e3d0;--paper:#f4f7fb;--ink:#102035;--muted:#718096;--line:#e4ebf3;--white:#fff}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}
-.topbar{height:76px;padding:0 max(calc((100% - 1200px)/2),5%);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.brand{display:flex;align-items:center;gap:11px;font:800 21px Manrope,sans-serif;letter-spacing:-.8px}.brand img{width:48px;height:48px;object-fit:contain}.brand span{color:#397be0}
-.nav{display:flex;align-items:center;gap:28px;font-size:13px;font-weight:700;color:#506178}.nav a{transition:color .2s}.nav a:hover{color:#397be0}.nav .nav-cta{padding:12px 18px;background:var(--navy);color:#fff;border-radius:10px}
-.menu{display:none;border:0;background:#edf3fa;border-radius:10px;padding:10px 12px;color:var(--navy);font-size:19px}
-.hero{background:radial-gradient(circle at 83% 25%,#427be344,transparent 24%),radial-gradient(circle at 12% 95%,#47ddc522,transparent 30%),linear-gradient(120deg,#071426,#102c4a 65%,#0b3947);color:#fff;overflow:hidden;position:relative}
-.hero:before{content:"";position:absolute;width:520px;height:520px;border:1px solid #ffffff14;border-radius:50%;right:-110px;top:-270px;box-shadow:0 0 0 55px #ffffff08,0 0 0 110px #ffffff05;animation:spin 35s linear infinite}
-.hero-inner{max-width:1200px;margin:auto;padding:104px 5% 112px;display:grid;grid-template-columns:1.1fr .9fr;gap:42px;align-items:center;position:relative}
-.kicker{display:inline-flex;align-items:center;gap:9px;border:1px solid #ffffff2b;background:#ffffff0c;border-radius:30px;padding:9px 13px;color:#9debdc;font-size:10px;letter-spacing:2px;font-weight:800}
-.kicker i{width:7px;height:7px;background:var(--cyan);border-radius:50%;box-shadow:0 0 15px var(--cyan)}
-h1,h2,h3{font-family:Manrope,sans-serif}h1{font-size:clamp(48px,6vw,76px);line-height:1.02;letter-spacing:-4px;margin:22px 0 18px;max-width:700px}
-h1 em{font-style:normal;background:linear-gradient(90deg,#70e7d1,#8db7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-copy{font-size:16px;line-height:1.85;color:#bdcadd;max-width:590px;margin:0}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:15px 20px;border-radius:11px;font-size:13px;font-weight:800;transition:transform .22s,box-shadow .22s,background .22s}.btn:hover{transform:translateY(-3px);box-shadow:0 12px 28px #0003}.btn.primary{background:linear-gradient(110deg,#74e5d0,#8db8ff);color:#082039}.btn.ghost{border:1px solid #ffffff45;color:#fff;background:#ffffff0b}
-.hero-visual{min-height:390px;display:grid;place-items:center;position:relative}
-.device{width:min(280px,70vw);height:355px;border:8px solid #dce9f7;border-radius:42px;background:linear-gradient(145deg,#1d4770,#0b1c33);box-shadow:0 35px 80px #0007;transform:rotate(8deg);position:relative;overflow:hidden;animation:float 5s ease-in-out infinite}
-.device:before{content:"";position:absolute;inset:12px;border-radius:29px;background:radial-gradient(circle at 50% 40%,#69d8d1aa,transparent 23%),linear-gradient(145deg,#173d61,#081528 70%);border:1px solid #ffffff2b}
-.device:after{content:"";position:absolute;top:13px;left:50%;transform:translateX(-50%);width:78px;height:17px;border-radius:20px;background:#071426}
-.device-content{position:absolute;z-index:1;inset:70px 25px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.device-content b{font:800 48px Manrope;color:#fff;letter-spacing:-3px}.device-content span{font-size:11px;letter-spacing:3px;color:#7ce4d4;font-weight:800;margin-top:8px}
-.float-card{position:absolute;background:#fff;color:#12243b;padding:15px 18px;border-radius:14px;box-shadow:0 18px 40px #0003;font-size:12px;font-weight:800;animation:float 4s ease-in-out infinite}
-.float-card small{display:block;color:#8090a4;font-size:10px;font-weight:700;margin-bottom:5px}.fc-one{top:42px;right:0}.fc-two{bottom:38px;left:0;animation-delay:1.2s}
-.trust{background:#fff;border-bottom:1px solid var(--line)}.trust-inner{max-width:1200px;margin:auto;padding:23px 5%;display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.trust-item{display:flex;gap:12px;align-items:center;justify-content:center;color:#5d6e82;font-size:12px;font-weight:700}.trust-item strong{display:block;color:#14243a;font-size:14px}.trust-icon{width:38px;height:38px;border-radius:12px;background:#edf4ff;color:#397be0;display:grid;place-items:center;font-size:18px}
-.section{max-width:1200px;margin:auto;padding:88px 5%}.section-head{text-align:center;max-width:650px;margin:0 auto 38px}.eyebrow{color:#397be0;font-size:10px;font-weight:900;letter-spacing:2px}.section-head h2{font-size:clamp(30px,4vw,43px);letter-spacing:-2px;margin:12px 0}.section-head p{color:var(--muted);font-size:14px;line-height:1.8;margin:0}
-.services{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.service{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;min-height:245px;transition:transform .25s,border-color .25s,box-shadow .25s;position:relative;overflow:hidden}
-.service:hover{transform:translateY(-7px);border-color:#b9d2f5;box-shadow:0 20px 45px #142d4c12}
-.service-icon{width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,#e8f2ff,#e5fbf6);display:grid;place-items:center;font-size:24px;margin-bottom:22px}
-.service h3{font-size:20px;letter-spacing:-.7px;margin:0 0 9px}.service p{font-size:13px;color:var(--muted);line-height:1.75;margin:0 0 20px}.service a{font-size:12px;font-weight:900;color:#397be0}
-.promo{background:linear-gradient(120deg,#0b1a30,#12365a);color:#fff;border-radius:24px;padding:42px;display:flex;justify-content:space-between;align-items:center;gap:25px;position:relative;overflow:hidden}
-.promo:after{content:"";position:absolute;width:300px;height:300px;border:1px solid #ffffff16;border-radius:50%;right:15%;top:-210px;box-shadow:0 0 0 35px #ffffff08}
-.promo h2{font-size:clamp(27px,4vw,38px);letter-spacing:-1.7px;margin:0 0 10px;position:relative;z-index:1}.promo p{color:#b9c9dc;line-height:1.7;font-size:13px;margin:0;max-width:570px;position:relative;z-index:1}.promo .btn{white-space:nowrap;position:relative;z-index:1}
-.contact-section{background:#eaf0f7}.contact-inner{max-width:1200px;margin:auto;padding:76px 5%;display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center}
-.contact-inner h2{font-size:38px;letter-spacing:-2px;margin:10px 0}.contact-inner p{color:#697a90;font-size:14px;line-height:1.8}
-.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.contact-link{display:flex;align-items:center;gap:12px;padding:17px;background:#fff;border:1px solid #dfe7f0;border-radius:13px;font-size:12px;font-weight:800;transition:transform .2s,border-color .2s}.contact-link:hover{transform:translateY(-3px);border-color:#9abce9}
-.contact-link i{font-style:normal;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf4ff;color:#397be0;font-size:17px}.contact-link small{display:block;color:#8795a7;font-size:10px;margin-bottom:4px}
-footer{background:#071426;color:#fff;padding:30px 5%}.footer-inner{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}.footer-brand{font:800 18px Manrope}.footer-brand span{color:#70dfd0}.footer-note{font-size:11px;color:#8fa0b4}.footer-links{display:flex;gap:18px;font-size:11px;color:#c0cede}
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s}.reveal.visible{opacity:1;transform:none}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes float{0%,100%{translate:0 0}50%{translate:0 -12px}}
-@media(max-width:850px){.nav{gap:15px}.hero-inner{padding:75px 5%;grid-template-columns:1fr}.hero-visual{min-height:340px}.device{height:310px}.services{grid-template-columns:1fr 1fr}.contact-inner{grid-template-columns:1fr}.promo{align-items:flex-start;flex-direction:column}}
-@media(max-width:600px){.topbar{height:66px;padding:0 5%}.brand{font-size:18px}.brand img{width:42px;height:42px}.menu{display:block}.nav{display:none;position:absolute;top:65px;left:0;right:0;background:#fff;padding:18px 5% 22px;box-shadow:0 16px 25px #10203518;flex-direction:column;align-items:stretch}.nav.open{display:flex}.nav a{padding:8px 0}.nav .nav-cta{text-align:center}.hero-inner{padding:62px 6% 75px;gap:12px}h1{letter-spacing:-2.8px;font-size:48px}.hero-copy{font-size:14px}.hero-visual{min-height:300px}.device{width:220px;height:285px}.fc-one{right:-2px;top:20px}.fc-two{left:-3px;bottom:18px}.trust-inner{grid-template-columns:1fr;padding:18px 6%;gap:13px}.trust-item{justify-content:flex-start}.section{padding:65px 6%}.services{grid-template-columns:1fr}.service{min-height:0}.promo{padding:28px 23px}.contact-inner{padding:60px 6%}.contact-grid{grid-template-columns:1fr}.footer-inner{align-items:flex-start;flex-direction:column}.footer-links{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
-</style>
+:root{--ink:#101b2b;--lime:#c4f477;--paper:#f6f7f3;--muted:#687581;--line:#e4e9e1;--green:#477b31}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}.top{height:74px;padding:0 max(calc((100% - 1100px)/2),5%);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-1px}.brand img{width:48px;height:48px;object-fit:contain}.brand span{color:#789d45}.top a.back{font-size:13px;font-weight:700;color:#64717d}.hero{background:var(--ink);color:#fff;padding:62px max(calc((100% - 1100px)/2),5%) 70px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:#c4f47713;right:7%;top:-160px;filter:blur(8px)}.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:800;color:var(--lime)}h1{font:800 clamp(42px,6vw,68px)/1.04 Manrope,sans-serif;letter-spacing:-.06em;margin:17px 0 14px;max-width:700px}.hero p{color:#b7c2cc;line-height:1.8;max-width:620px;margin:0;font-size:15px}.wrap{max-width:1100px;margin:0 auto;padding:42px 5% 80px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 12px 35px #15223808}.card h2{font:800 23px Manrope,sans-serif;letter-spacing:-.04em;margin:0 0 8px}.sub{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 22px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;font-weight:800;color:#465463}.field input{height:48px;border:1px solid #d9e0d7;border-radius:7px;padding:0 13px;background:#fbfcfa;color:var(--ink);outline:none}.field input:focus{border-color:#8eae65;box-shadow:0 0 0 3px #c4f47733}.btn{border:0;border-radius:7px;padding:14px 18px;background:var(--ink);color:#fff;font-weight:800;font-size:13px;cursor:pointer}.btn.lime{background:var(--lime);color:var(--ink)}.btn:disabled{opacity:.55;cursor:wait}.wide{width:100%;margin-top:8px}.status{font-size:12px;line-height:1.6;color:#63717c;margin:14px 0 0;min-height:18px}.status.ok{color:#28733b;font-weight:700}.status.err{color:#b42318;font-weight:700}.reward-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}.slab{background:#f3f6ef;border:1px solid #e5ebdf;border-radius:9px;padding:15px}.slab small{display:block;color:#69776a;font-size:11px;font-weight:700}.slab b{display:block;color:#477b31;font:800 25px Manrope,sans-serif;margin-top:5px}.note{background:#f1f5eb;border-left:3px solid #91b65c;padding:12px 14px;border-radius:5px;font-size:12px;color:#566451;line-height:1.65}.coupon-wrap{margin-top:22px;display:none}.coupon-wrap.show{display:block}.coupon-preview{width:100%;max-width:440px;display:block;border-radius:12px;border:1px solid #e0e5dc;box-shadow:0 10px 30px #14223814}.coupon-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.coupon-actions .btn{flex:1}.admin{margin-top:24px}.admin summary{cursor:pointer;font-weight:800;font-size:14px;padding:4px 0}.admin form{margin-top:18px}.admin .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.divider{height:1px;background:var(--line);margin:22px 0}.footer{text-align:center;color:#7d8991;font-size:11px;padding:22px}.small{font-size:11px;color:#7a8790;line-height:1.6}@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:48px 6% 54px}.wrap{padding:25px 5% 55px}.card{padding:21px}.top{padding:0 5%;height:66px}.brand{font-size:18px}.brand img{width:42px;height:42px}}@media(max-width:430px){.admin .two{grid-template-columns:1fr}.coupon-actions{flex-direction:column}.reward-grid{gap:8px}.slab{padding:12px}.slab b{font-size:22px}}
+/* Premium public referral experience */
+.hero{isolation:isolate;background:radial-gradient(circle at 82% 22%,rgba(196,244,119,.17),transparent 25%),radial-gradient(circle at 10% 100%,rgba(69,129,83,.22),transparent 30%),#101b2b;padding-top:76px;padding-bottom:84px}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid rgba(196,244,119,.12);border-radius:50%;pointer-events:none;z-index:-1}
+.hero:before{width:460px;height:460px;right:-100px;bottom:-290px;box-shadow:0 0 0 45px rgba(196,244,119,.025),0 0 0 90px rgba(196,244,119,.02);animation:orbit 18s linear infinite}
+.hero:after{width:210px;height:210px;right:16%;top:-125px;filter:none;background:rgba(196,244,119,.035);animation:floatGlow 7s ease-in-out infinite}
+.hero-inner{max-width:1100px;margin:auto;position:relative;z-index:1}
+.hero-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid #c4f47742;border-radius:30px;background:#c4f47710;color:var(--lime);font-size:10px;letter-spacing:.16em;font-weight:900}
+.hero-kicker:before{content:"";width:7px;height:7px;background:var(--lime);border-radius:50%;box-shadow:0 0 14px var(--lime)}
+.hero h1{max-width:760px;font-size:clamp(44px,7vw,78px);line-height:.99;margin:23px 0 18px}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero p{font-size:16px;max-width:650px}
+.hero-points{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.hero-points span{font-size:11px;color:#d9e1e7;border:1px solid #ffffff20;background:#ffffff08;border-radius:30px;padding:9px 13px}
+.wrap{padding-top:48px}
+.card{border-radius:20px;padding:30px;box-shadow:0 18px 50px #1522380b;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 22px 55px #15223813;border-color:#d5e4c9}
+.grid{gap:24px}
+.card h2{font-size:25px}
+.field input{height:52px;border-radius:10px;transition:border-color .2s,box-shadow .2s,background .2s}
+.field input:focus{background:#fff;box-shadow:0 0 0 4px #c4f47738}
+.btn{border-radius:10px;min-height:48px;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 9px 20px #101b2b20;filter:brightness(1.04)}
+.btn:not(:disabled):active{transform:translateY(0) scale(.985)}
+.slab{border-radius:13px;padding:18px;transition:transform .25s ease,background .25s ease}
+.slab:hover{transform:translateY(-4px) scale(1.015);background:#edf5e5}
+.slab b{font-size:29px}
+.note{border-radius:10px;padding:15px 16px}
+.admin{border-radius:16px}
+.footer{padding:28px}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes floatGlow{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(18px) scale(1.06)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes softPulse{0%,100%{box-shadow:0 0 0 0 #c4f47700}50%{box-shadow:0 0 0 7px #c4f47722}}
+.hero-inner>*{animation:riseIn .7s both}
+.hero-inner>*:nth-child(2){animation-delay:.08s}.hero-inner>*:nth-child(3){animation-delay:.16s}.hero-inner>*:nth-child(4){animation-delay:.24s}
+.card{animation:riseIn .65s both}
+.btn.lime{animation:softPulse 3.5s ease-in-out infinite}
+@media(max-width:760px){.hero{padding:55px 6% 62px}.hero h1{font-size:clamp(42px,12vw,60px)}.card{padding:23px}.hero-points{gap:7px}.hero-points span{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Friendly cartoon phone mascot and playful motion */
+.hero{min-height:300px}
+.hero-inner{padding-right:230px}
+.hero-mascot{position:absolute;right:5%;top:50%;width:180px;height:180px;transform:translateY(-45%);animation:mascotBob 3.2s ease-in-out infinite;z-index:2;pointer-events:none}
+.hero-mascot .phone{position:absolute;inset:18px 43px 12px;background:linear-gradient(145deg,#fafff2,#c4f477);border:7px solid #fff;border-radius:30px;box-shadow:0 18px 38px #0005;transform:rotate(8deg)}
+.hero-mascot .screen{position:absolute;inset:13px 10px;background:#17263a;border-radius:17px;display:grid;place-items:center;overflow:hidden}
+.hero-mascot .face{font-size:53px;line-height:1;filter:drop-shadow(0 4px 0 #0002);animation:mascotBlink 4s infinite}
+.hero-mascot .shine{position:absolute;width:30px;height:110px;background:#fff5;transform:rotate(25deg);left:12px;top:-20px;border-radius:30px}
+.hero-mascot .spark{position:absolute;color:#c4f477;font-size:24px;text-shadow:0 0 14px #c4f477;animation:sparkle 2.4s ease-in-out infinite}
+.hero-mascot .s1{right:5px;top:2px}.hero-mascot .s2{left:5px;bottom:12px;animation-delay:.8s}.hero-mascot .s3{right:9px;bottom:0;font-size:17px;animation-delay:1.3s}
+.hero-mascot .bubble{position:absolute;right:-15px;bottom:15px;background:#fff;color:#101b2b;padding:9px 12px;border-radius:13px;font-size:10px;font-weight:900;box-shadow:0 8px 20px #0003;animation:bubblePop 2.8s ease-in-out infinite}
+.hero-mascot .bubble:after{content:"";position:absolute;left:12px;bottom:-6px;border-width:7px 7px 0 0;border-style:solid;border-color:#fff transparent transparent transparent}
+@keyframes mascotBob{0%,100%{transform:translateY(-45%) rotate(-2deg)}50%{transform:translateY(-53%) rotate(3deg)}}
+@keyframes mascotBlink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
+@keyframes sparkle{0%,100%{transform:scale(.6) rotate(0);opacity:.45}50%{transform:scale(1.2) rotate(22deg);opacity:1}}
+@keyframes bubblePop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.05)}}
+@media(max-width:760px){.hero-inner{padding-right:0}.hero-mascot{position:relative;right:auto;top:auto;transform:none;margin:20px auto 0;width:145px;height:145px}.hero{min-height:0}}
+@media(prefers-reduced-motion:reduce){.hero-mascot,.hero-mascot *{animation:none!important}}
+
+/* Fresh colourful motion pass */
+:root{--lime:#b9f36b;--ink:#101a31;--paper:#f5f7fb;--green:#16845b;--line:#e2e8f0}
+body{background:radial-gradient(ellipse at 4% 30%,#dff7e9 0,transparent 28%),radial-gradient(ellipse at 96% 58%,#e9e5ff 0,transparent 26%),#f6f8fc}
+.hero{background:radial-gradient(circle at 78% 24%,#8b5cf633,transparent 27%),radial-gradient(circle at 8% 88%,#14b88733,transparent 32%),linear-gradient(125deg,#101a31 0%,#172c48 55%,#183b4b 100%);background-size:180% 180%;animation:gradientDrift 16s ease-in-out infinite}
+.hero h1 em{background:linear-gradient(90deg,#c8fb78,#67e8c2,#b9a5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-kicker{border-color:#9debb65c;background:#9debb61a;color:#d7ff9c}.hero-kicker:before{background:#8ef0b3;box-shadow:0 0 18px #8ef0b3}
+.hero-points span{border-color:#ffffff2b;background:linear-gradient(120deg,#ffffff12,#ffffff05);backdrop-filter:blur(8px)}
+.card{border-color:#e3e9f2;background:linear-gradient(145deg,#fff,#fbfdff);box-shadow:0 18px 55px #182b4810}.card:hover{border-color:#b9e9ce;box-shadow:0 24px 60px #182b481a}
+.btn.lime{background:linear-gradient(105deg,#c9fa79,#8ee7b6);color:#10243a;box-shadow:0 8px 22px #9fe9a944}.btn:not(.lime){background:linear-gradient(110deg,#172b47,#27466a)}
+.field input{background:#f8fbff;border-color:#d9e3ee}.field input:focus{border-color:#65c99b;box-shadow:0 0 0 4px #65c99b2b}
+.slab{background:linear-gradient(145deg,#f0fbf4,#f2f5ff);border-color:#dceee5}.slab b{background:linear-gradient(90deg,#13845c,#4c75c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.note{background:linear-gradient(110deg,#effaf1,#f2f4ff);border-left-color:#31b47a}.coupon-preview{box-shadow:0 16px 38px #172b4724}
+.hero-mascot .phone{background:linear-gradient(145deg,#fff,#b9f36b 65%,#6de4bc)}.hero-mascot .spark{color:#a8f56d;text-shadow:0 0 18px #a8f56d}
+@keyframes gradientDrift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes shineSweep{0%{transform:translateX(-130%) rotate(20deg)}100%{transform:translateX(230%) rotate(20deg)}}
+.hero-mascot .phone{overflow:hidden}.hero-mascot .phone:after{content:"";position:absolute;inset:-30% auto -30% -40%;width:35%;background:#fff6;transform:rotate(20deg);animation:shineSweep 4.5s ease-in-out infinite}
+.reward-grid .slab:nth-child(2){background:linear-gradient(145deg,#f1f0ff,#f7f5ff)}.reward-grid .slab:nth-child(3){background:linear-gradient(145deg,#fff5eb,#fffaf4)}.reward-grid .slab:nth-child(4){background:linear-gradient(145deg,#eaf8ff,#f5fbff)}
+@media(max-width:760px){.hero{background-size:220% 220%}.hero-mascot .phone:after{display:none}}
+@media(prefers-reduced-motion:reduce){.hero{animation:none}.hero-mascot .phone:after{animation:none}}
+
+/* Enhanced public-page motion */
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+.hero{position:relative}
+.hero:after{animation:heroHalo 9s ease-in-out infinite alternate}
+.hero:before{animation:heroOrbit 24s linear infinite}
+@keyframes heroHalo{0%{transform:translate3d(0,0,0) scale(.9);opacity:.55}100%{transform:translate3d(-24px,24px,0) scale(1.18);opacity:1}}
+@keyframes heroOrbit{to{transform:rotate(360deg)}}
+@keyframes publicFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes cardReveal{from{opacity:0;transform:translateY(26px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes shineSweep{0%{transform:translateX(-140%) skewX(-18deg)}55%,100%{transform:translateX(240%) skewX(-18deg)}}
+.hero-mascot{animation:publicFloat 3.8s ease-in-out infinite,mascotBob 3.2s ease-in-out infinite}
+.card{position:relative;overflow:hidden;animation:cardReveal .75s cubic-bezier(.2,.7,.2,1) both}
+.grid>.card:nth-child(2){animation-delay:.12s}
+.slab{position:relative;overflow:hidden}
+.slab:after{content:"";position:absolute;inset:-30% auto -30% -55%;width:38%;background:linear-gradient(90deg,transparent,#fff9,transparent);transform:translateX(-140%) skewX(-18deg);pointer-events:none}
+.slab:hover:after{animation:shineSweep .9s ease}
+.hero-points span{transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.hero-points span:hover{transform:translateY(-4px);border-color:#c4f47780;background:#c4f47718}
+.btn{position:relative;overflow:hidden}
+.btn:after{content:"";position:absolute;inset:0 auto 0 -70%;width:45%;background:linear-gradient(90deg,transparent,#ffffff38,transparent);transform:skewX(-18deg);transition:transform .65s ease}
+.btn:hover:after{transform:translateX(330%) skewX(-18deg)}
+.reveal-ready .card{opacity:0;animation:none}
+.reveal-ready .card.is-visible{animation:cardReveal .7s cubic-bezier(.2,.7,.2,1) both}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero:after,.hero:before,.hero-mascot,.card,.slab:after{animation:none!important}.reveal-ready .card{opacity:1}}
+
+
+/* Motion pass 2: richer micro-interactions across the public customer journey */
+.hero{background-size:220% 220%;animation:gradientDrift 18s ease-in-out infinite,heroEntrance .9s ease both}
+.hero-inner{transform-origin:50% 30%}
+.hero-kicker{animation:kickerGlow 3.8s ease-in-out infinite}
+.hero-kicker:before{animation:dotPing 2s ease-out infinite}
+.hero-points span{animation:chipEnter .65s cubic-bezier(.2,.8,.2,1) both}
+.hero-points span:nth-child(2){animation-delay:.1s}.hero-points span:nth-child(3){animation-delay:.2s}.hero-points span:nth-child(4){animation-delay:.3s}
+.grid>.card:first-child{transform-origin:30% 50%}
+.card h2{transition:letter-spacing .25s ease,color .25s ease}
+.card:hover h2{letter-spacing:-.055em;color:#236c55}
+.field{transition:transform .22s ease}
+.field:focus-within{transform:translateX(3px)}
+.field input{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.field input:focus{transform:scale(1.008)}
+.field input:not(:placeholder-shown){background:#fff}
+.btn{isolation:isolate}
+.btn:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,transparent 20%,#ffffff24 48%,transparent 72%);transform:translateX(-120%);transition:transform .7s ease}
+.btn:hover:before{transform:translateX(120%)}
+.btn:focus-visible,.hero-points span:focus-visible{outline:3px solid #73d7a8;outline-offset:3px}
+.reward-grid .slab{animation:slabLift .55s cubic-bezier(.2,.8,.2,1) both}
+.reward-grid .slab:nth-child(2){animation-delay:.08s}.reward-grid .slab:nth-child(3){animation-delay:.16s}.reward-grid .slab:nth-child(4){animation-delay:.24s}
+.slab b{display:inline-block;transition:transform .25s ease}
+.slab:hover b{transform:scale(1.1)}
+.coupon-wrap.show{animation:couponReveal .65s cubic-bezier(.16,1,.3,1) both}
+.coupon-preview{transform-origin:50% 70%;animation:couponHover 5s ease-in-out infinite}
+.coupon-actions .btn{animation:chipEnter .45s ease both}
+#customerDashboard[style*="block"]{animation:dashboardReveal .65s cubic-bezier(.2,.8,.2,1) both}
+#customerDashboard table tbody tr{animation:rowReveal .4s ease both}
+#customerDashboard table tbody tr:nth-child(2){animation-delay:.05s}
+#customerDashboard table tbody tr:nth-child(3){animation-delay:.1s}
+.status.ok{animation:statusPop .35s cubic-bezier(.2,.8,.2,1) both}
+.note{transition:transform .25s ease,box-shadow .25s ease}
+.note:hover{transform:translateY(-2px);box-shadow:0 10px 24px #1b39500d}
+.footer{animation:footerFade 1s ease both}
+@keyframes heroEntrance{from{filter:saturate(.7);background-position:0% 50%}to{filter:saturate(1.1);background-position:100% 50%}}
+@keyframes kickerGlow{0%,100%{box-shadow:0 0 0 0 #b9f36b00}50%{box-shadow:0 0 0 5px #b9f36b13}}
+@keyframes dotPing{0%{box-shadow:0 0 0 0 #8ef0b399}75%,100%{box-shadow:0 0 0 8px #8ef0b300}}
+@keyframes chipEnter{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes slabLift{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes couponReveal{from{opacity:0;transform:translateY(22px) scale(.96);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes couponHover{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(.35deg)}}
+@keyframes dashboardReveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rowReveal{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes statusPop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@keyframes footerFade{from{opacity:0}to{opacity:1}}
+@media(hover:none){.card:hover,.slab:hover,.note:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .hero,.hero-kicker,.hero-kicker:before,.hero-points span,.reward-grid .slab,.coupon-wrap.show,.coupon-preview,#customerDashboard[style*="block"],#customerDashboard table tbody tr,.status.ok,.footer{animation:none!important}
+ .field,.field input,.card h2,.slab b,.note{transition:none!important}
+}
+
+
+/* Contact section */
+.contact-card{max-width:1100px;margin:12px auto 0;padding:34px;border:1px solid #dfe8e7;border-radius:22px;background:linear-gradient(135deg,#fff 0%,#f0fbf5 55%,#f3f4ff 100%);box-shadow:0 20px 55px #172b4710;animation:cardReveal .75s ease both}
+.contact-heading{text-align:center;margin-bottom:24px}.contact-kicker{display:inline-block;color:#16845b;font-size:10px;font-weight:900;letter-spacing:.18em}.contact-heading h2{font:800 clamp(25px,4vw,34px) Manrope,sans-serif;letter-spacing:-.05em;margin:9px 0}.contact-heading p{margin:0;color:#687581;font-size:13px;line-height:1.7}
+.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.contact-item{display:flex;align-items:center;gap:13px;min-width:0;padding:17px;border:1px solid #e0eae4;border-radius:14px;background:#ffffffc9;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}.contact-item:hover{transform:translateY(-3px);border-color:#9bd8b7;box-shadow:0 12px 26px #1a684016}.contact-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:#e5f8ec;color:#16845b;font-size:19px}.contact-item small{display:block;color:#718078;font-size:10px;font-weight:800;margin-bottom:4px}.contact-item strong{display:block;overflow-wrap:anywhere;font-size:13px;color:#172b40}.contact-arrow{margin-left:auto;color:#16845b;font-weight:900}.contact-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}.contact-actions a{padding:13px 19px;border-radius:10px;font-size:12px;font-weight:900;transition:transform .2s ease,box-shadow .2s ease}.contact-actions a:hover{transform:translateY(-2px);box-shadow:0 8px 20px #172b471c}.contact-call{background:#172b47;color:#fff}.contact-email{background:#b9f36b;color:#10243a}
+@media(max-width:620px){.contact-card{margin:8px 5% 0;padding:24px 17px}.contact-grid{grid-template-columns:1fr}.contact-item{padding:14px}.contact-actions{display:grid;grid-template-columns:1fr}.contact-actions a{text-align:center}}
+@media(prefers-reduced-motion:reduce){.contact-card,.contact-item,.contact-actions a{animation:none!important;transition:none!important}}
+
+
+/* Unified Mobile Clinic redesign — customer referral */
+:root{--ink:#0b1b31;--lime:#75e4ce;--paper:#f3f6fb;--muted:#718096;--line:#e3eaf3;--green:#167c66}
+body{background:radial-gradient(ellipse at 0 25%,#e5f4ff 0,transparent 30%),radial-gradient(ellipse at 100% 55%,#e5fbf5 0,transparent 26%),#f4f7fb;color:#10243a}
+.top{height:76px;box-shadow:0 5px 24px #10243a08}.brand img{width:48px;height:48px}.brand span{color:#397be0}
+.hero{background:radial-gradient(circle at 80% 15%,#4d8dff3b,transparent 25%),radial-gradient(circle at 12% 100%,#62e3d033,transparent 30%),linear-gradient(120deg,#071426,#123152 65%,#10414b);padding-top:68px;padding-bottom:74px}
+.hero h1 em{background:linear-gradient(90deg,#72e6d2,#9abaff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-kicker{border-color:#75e4ce55;background:#75e4ce18;color:#a5f2e5}.hero-kicker:before{background:#75e4ce;box-shadow:0 0 16px #75e4ce}
+.card{border-radius:20px;border-color:#e2eaf3;box-shadow:0 18px 48px #10243a0b}.card:hover{border-color:#b9d4ed;box-shadow:0 22px 55px #10243a14}
+.btn{border-radius:11px;background:linear-gradient(110deg,#102743,#24466b)}.btn.lime{background:linear-gradient(110deg,#75e4ce,#9abaff);color:#09213b}
+.field input{border-radius:10px;background:#f8fbff;border-color:#dce6f0}.field input:focus{border-color:#66cdb9;box-shadow:0 0 0 4px #66cdb926}
+.slab{border-radius:13px;background:linear-gradient(145deg,#eff9f6,#f1f5ff);border-color:#e0eaf0}.slab b{color:#167c66;background:none}
+.note{background:#eff8f6;border-left-color:#42bda7}.footer{background:#071426;color:#aebdd0}
+.contact-card{max-width:1100px;margin:30px auto;padding:30px;border-radius:20px;background:#fff;border:1px solid #e2eaf3;box-shadow:0 18px 48px #10243a0b}
+.contact-item{border-radius:12px!important}.contact-call{background:linear-gradient(110deg,#75e4ce,#9abaff)!important;color:#09213b!important}
+@media(max-width:760px){.hero{padding-top:52px;padding-bottom:55px}.top{height:68px}}
+
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/"><img src="/assets/mobile-clinic-logo.svg" alt="Mobile Clinic logo">mobile<span>clinic</span></a><button class="menu" id="menuBtn" aria-label="Open navigation">☰</button><nav class="nav" id="nav"><a href="#services">Services</a><a href="/referral">Refer & Earn</a><a href="#contact">Contact</a><a class="nav-cta" href="https://wa.me/9779819378583?text=Namaste%20Mobile%20Clinic%2C%20malai%20sahayog%20chahiyo." target="_blank" rel="noopener">Chat with us ↗</a></nav></header>
-<main>
-<section class="hero"><div class="hero-inner"><div><span class="kicker"><i></i> YOUR LOCAL TECH PARTNER · URLABARI</span><h1>Your tech.<br><em>Our care.</em></h1><p class="hero-copy">From finding your next smartphone to the little accessories that make life easier — and help when your device needs attention. Mobile Clinic is here to make tech feel simple.</p><div class="actions"><a class="btn primary" href="https://wa.me/9779819378583?text=Namaste%20Mobile%20Clinic%2C%20I%20want%20to%20know%20about%20available%20phones." target="_blank" rel="noopener">Explore phones <span>↗</span></a><a class="btn ghost" href="#services">Discover services ↓</a></div></div><div class="hero-visual" aria-label="Mobile Clinic smartphone illustration"><div class="device"><div class="device-content"><b>MC.</b><span>SMARTER EVERY DAY</span></div></div><div class="float-card fc-one"><small>LOCAL SUPPORT</small>Here when you need us ✓</div><div class="float-card fc-two"><small>YOUR TECH JOURNEY</small>Phones · Accessories · Care</div></div></div></section>
-<section class="trust"><div class="trust-inner"><div class="trust-item"><span class="trust-icon">⌖</span><div><strong>Urlabari, Morang</strong>Local store & support</div></div><div class="trust-item"><span class="trust-icon">♡</span><div><strong>Friendly assistance</strong>Talk to our team directly</div></div><div class="trust-item"><span class="trust-icon">✦</span><div><strong>Refer & earn</strong>Cash rewards for referrals</div></div></div></section>
-<section class="section" id="services"><div class="section-head reveal"><span class="eyebrow">WHAT WE CAN HELP WITH</span><h2>Everything tech, made easier.</h2><p>Choose what you need and our team will help you with the next step. Message us for current availability, pricing and service details.</p></div><div class="services">
-<article class="service reveal"><div class="service-icon">▣</div><h3>Smartphones</h3><p>Looking for a new phone or checking a device before you buy? Ask our team about available models, condition and pricing.</p><a href="https://wa.me/9779819378583?text=Namaste%2C%20please%20share%20available%20smartphones%20and%20prices." target="_blank" rel="noopener">Ask about phones ↗</a></article>
-<article class="service reveal"><div class="service-icon">⌁</div><h3>Accessories</h3><p>Chargers, cables, earphones and everyday essentials. Contact us to check what is currently in stock.</p><a href="https://wa.me/9779819378583?text=Namaste%2C%20I%20want%20to%20check%20mobile%20accessories%20availability." target="_blank" rel="noopener">Find accessories ↗</a></article>
-<article class="service reveal"><div class="service-icon">⚙</div><h3>Repair support</h3><p>Tell us what happened to your device. We will help you discuss the issue and the next steps with our team.</p><a href="https://wa.me/9779712031505?text=Namaste%2C%20I%20need%20help%20with%20a%20phone%20repair." target="_blank" rel="noopener">Discuss a repair ↗</a></article>
-</div></section>
-<section class="section" style="padding-top:0"><div class="promo reveal"><div><span class="eyebrow" style="color:#83e6d4">A LITTLE SOMETHING FOR SHARING</span><h2>Good friends. Good tech. Real rewards.</h2><p>Invite a new customer to Mobile Clinic using your one-time referral coupon. When their qualifying purchase is verified, you earn a cash reward.</p></div><a class="btn primary" href="/referral">Explore Refer & Earn ↗</a></div></section>
-<section class="contact-section" id="contact"><div class="contact-inner"><div class="reveal"><span class="eyebrow">LET'S TALK</span><h2>Need a hand?<br>We're one message away.</h2><p>Visit Mobile Clinic in Urlabari or reach out by phone, WhatsApp or email. Tell us what you are looking for and our team will guide you.</p></div><div class="contact-grid reveal">
-<a class="contact-link" href="tel:9819378583"><i>☎</i><span><small>CALL / WHATSAPP</small>9819378583</span></a>
-<a class="contact-link" href="tel:9712031505"><i>☎</i><span><small>CALL / WHATSAPP</small>9712031505</span></a>
-<a class="contact-link" href="mailto:argon@uucc.org.np"><i>✉</i><span><small>EMAIL</small>argon@uucc.org.np</span></a>
-<a class="contact-link" href="mailto:bishal2014nir@gmail.com"><i>✉</i><span><small>EMAIL</small>bishal2014nir@gmail.com</span></a>
-</div></div></section>
+<header class="top"><a class="brand" href="index.html"><img src="assets/mobile-clinic-logo.svg" alt="Mobile Clinic logo">mobile<span>clinic</span></a><a class="back" href="index.html">← Back to website</a></header>
+<section class="hero"><div class="hero-inner"><div class="hero-kicker">MOBILE CLINIC · FRIENDS REWARD FRIENDS</div><h1>Good friends share.<br><em>Great friends earn.</em></h1><p>Know someone who needs a phone or accessories? Share your personal referral coupon. When a new customer makes a qualifying purchase, you earn a cash reward — and yes, returning customers can refer new friends too.</p><div class="hero-points"><span>✦ Real cash rewards</span><span>✦ One coupon per new friend</span><span>✦ Returning customers welcome</span></div><div class="hero-mascot" aria-hidden="true"><div class="phone"><div class="screen"><div class="face">😊</div><div class="shine"></div></div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><span class="bubble">Share & earn!</span></div></div></section>
+<main class="wrap">
+<div class="grid">
+<section class="card">
+<h2>Register & create a coupon</h2><p class="sub">Scan the QR on any Mobile Clinic shopping bag. Register with your mobile number to get a personal coupon. Once your current coupon is redeemed, you can create another for a different new customer.</p>
+<form id="registerForm">
+<div class="field"><label for="customerName">Your full name</label><input id="customerName" name="name" autocomplete="name" maxlength="80" required placeholder="Enter your name"></div>
+<div class="field"><label for="customerPhone">Your mobile number</label><input id="customerPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="98XXXXXXXX"></div>
+<div class="field"><label for="customerEmail">Your Gmail / email address</label><input id="customerEmail" name="email" type="email" autocomplete="email" required placeholder="you@gmail.com"></div>
+<button class="btn lime wide" id="registerBtn" type="submit">Get my referral coupon</button>
+</form>
+<details style="margin-top:18px"><summary style="font-weight:800;cursor:pointer">Already registered? Sign in</summary>
+<form id="customerLoginForm"><div class="field"><label for="loginPhone">Registered mobile number</label><input id="loginPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="98XXXXXXXX"></div>
+<div class="field"><label for="loginPin">6-digit customer PIN</label><input id="loginPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="current-password" required placeholder="Enter PIN from your email"></div>
+<button class="btn wide" id="customerLoginBtn" type="submit">Sign in to my account</button></form><p class="small">Your customer PIN was sent to the email address you provided when registering.</p></details>
+<p class="status" id="customerStatus" aria-live="polite"></p>
+<div id="couponArea" class="coupon-wrap">
+<div class="divider"></div><h2>Your referral coupon</h2><p class="sub">Share this image with one new friend. Each coupon can be redeemed once. After it is used, you can come back and create another coupon for someone new.</p>
+<canvas id="couponCanvas" class="coupon-preview" width="1000" height="620" aria-label="Your digital Mobile Clinic referral coupon"></canvas>
+<div class="coupon-actions"><button class="btn lime" id="downloadCoupon" type="button">Download coupon image</button><button class="btn" id="shareCoupon" type="button">Share coupon</button></div>
+<p class="small">Keep your coupon code private until you share it. The store will verify the code and purchase before approving your reward.</p>
+<p class="note">Returning customers can keep referring new people. You can have one active coupon at a time; after it is redeemed, create a fresh coupon for another first-time customer.</p>
+</div>
+</section>
+<section class="card" id="customerDashboard" style="display:none;grid-column:1/-1">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 id="welcomeCustomer">My referral dashboard</h2><p class="sub" id="customerAccountInfo" style="margin:4px 0 0"></p></div><button class="btn" type="button" id="customerLogout">Sign out</button></div>
+<div class="reward-grid"><div class="slab"><small>Total referrals</small><b id="walletReferrals">0</b></div><div class="slab"><small>Total earned</small><b id="walletEarned">Rs. 0</b></div><div class="slab"><small>Pending cash</small><b id="walletPending">Rs. 0</b></div><div class="slab"><small>Cash paid</small><b id="walletPaid">Rs. 0</b></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn lime" type="button" id="walletCreateCoupon">Create / show my coupon</button><button class="btn" type="button" id="enablePush">Enable reward notifications</button></div><p class="status" id="pushStatus" aria-live="polite"></p>
+<h2 style="margin-top:24px">Reward history</h2><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:520px"><thead><tr><th align="left">Coupon</th><th align="left">Purchase</th><th align="left">Reward</th><th align="left">Status</th><th align="left">Date</th></tr></thead><tbody id="walletRewardsBody"></tbody></table></div>
+<h2 style="margin-top:24px">Coupon history</h2><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:440px"><thead><tr><th align="left">Coupon</th><th align="left">Status</th><th align="left">Created</th><th align="left">Redeemed</th></tr></thead><tbody id="walletCouponsBody"></tbody></table></div></section>
+<section class="card">
+<h2>Cash reward slabs</h2><p class="sub">Your reward is based on your referred friend's verified bill amount.</p>
+<div class="reward-grid">
+<div class="slab"><small>Purchase Rs. 500–999</small><b>Rs. 50</b></div>
+<div class="slab"><small>Purchase Rs. 1,000–1,999</small><b>Rs. 100</b></div>
+<div class="slab"><small>Purchase Rs. 2,000–2,999</small><b>Rs. 200</b></div>
+<div class="slab"><small>Purchase Rs. 3,000+</small><b>Rs. 300</b></div>
+</div>
+<div class="note"><b>One-time use:</b> each coupon is valid for one first-time customer and one verified purchase. Returning customers can refer multiple different new customers, earning a reward for each successful referral.</div>
+<div class="divider"></div>
+<h2>How it works</h2>
+<p class="sub">1. Register after scanning the common bag QR.<br>2. Create a coupon and send its image to a friend.<br>3. Your friend brings the coupon to Mobile Clinic.<br>4. Staff verifies the coupon and enters the bill.<br>5. You collect your cash reward from the store.<br>6. Your friend gets a shopping bag, registers, and can refer a new friend too — even if they return to shop again later.</p>
+</section>
+</div>
+
+
+<section class="contact-card" aria-labelledby="contactTitle">
+  <div class="contact-heading"><span class="contact-kicker">WE'RE HERE TO HELP</span><h2 id="contactTitle">Contact Mobile Clinic</h2><p>Need help with your referral, a phone, or accessories? Reach our team.</p></div>
+  <div class="contact-grid">
+    <a class="contact-item" href="tel:9819378583"><span class="contact-icon">☎</span><span><small>Call us</small><strong>9819378583</strong></span><span class="contact-arrow">↗</span></a>
+    <a class="contact-item" href="https://wa.me/9779819378583"?text=Namaste%20Mobile%20Clinic!%20Malai%20tapaiharuko%20service%20ko%20barema%20bujhnu%20thiyo. target="_blank" rel="noopener noreferrer"><span class="contact-icon">◉</span><span><small>WhatsApp</small><strong>9819378583</strong></span><span class="contact-arrow">↗</span></a>
+    <a class="contact-item" href="tel:9712031505"><span class="contact-icon">☎</span><span><small>Call / alternate number</small><strong>9712031505</strong></span><span class="contact-arrow">↗</span></a>
+    <a class="contact-item" href="https://wa.me/9779712031505"?text=Namaste%20Mobile%20Clinic!%20Malai%20tapaiharuko%20service%20ko%20barema%20bujhnu%20thiyo. target="_blank" rel="noopener noreferrer"><span class="contact-icon">◉</span><span><small>WhatsApp</small><strong>9712031505</strong></span><span class="contact-arrow">↗</span></a>
+    <a class="contact-item" href="mailto:argon@uucc.org.np"><span class="contact-icon">✉</span><span><small>Email</small><strong>argon@uucc.org.np</strong></span><span class="contact-arrow">↗</span></a>
+    <a class="contact-item" href="mailto:bishal2014nir@gmail.com"><span class="contact-icon">✉</span><span><small>Email</small><strong>bishal2014nir@gmail.com</strong></span><span class="contact-arrow">↗</span></a>
+  </div>
+  <div class="contact-actions"><a class="contact-call" href="https://wa.me/9779819378583" target="_blank" rel="noopener noreferrer">WhatsApp Mobile Clinic</a><a class="contact-email" href="tel:9819378583">Call Mobile Clinic</a><a class="contact-email" href="mailto:argon@uucc.org.np">Send an email</a></div>
+</section>
+
 </main>
-<footer><div class="footer-inner"><div><div class="footer-brand">mobile<span>clinic</span></div><div class="footer-note">Your local tech partner · Urlabari, Morang, Nepal</div></div><div class="footer-links"><a href="/referral">Refer & Earn</a><a href="/admin">Staff login</a><a href="#contact">Contact</a></div><div class="footer-note">Technology by UUCC</div></div></footer>
+<footer class="footer">© <span id="year"></span> Mobile Clinic · Referral rewards are subject to purchase verification.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const menu=document.getElementById('menuBtn'),nav=document.getElementById('nav');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰'});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.textContent='☰'}));
-if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}else document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));
+
+/* Reveal public sections as they enter the viewport. */
+if("IntersectionObserver" in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+ document.documentElement.classList.add("reveal-ready");
+ const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  if(entry.isIntersecting){entry.target.classList.add("is-visible");revealObserver.unobserve(entry.target);}
+ }),{threshold:.12,rootMargin:"0px 0px -35px 0px"});
+ document.querySelectorAll("main .card").forEach(card=>revealObserver.observe(card));
+}
+
+const $=id=>document.getElementById(id);
+const api=async payload=>{const r=await fetch("/api/referral",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok!==true)throw new Error(d.error||"Request failed. Please try again.");return d;};
+let customerId="";
+let customerToken=localStorage.getItem("mcReferralToken")||"";
+let currentCoupon=null;let currentRewardId="";
+const b64ToBytes=value=>{const pad="=".repeat((4-value.length%4)%4);const base=(value+pad).replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(base),c=>c.charCodeAt(0));};
+async function enablePush(){const status=$("pushStatus"),button=$("enablePush");button.disabled=true;try{if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("This browser does not support web push notifications.");if(!customerToken)throw new Error("Sign in first to enable notifications.");const config=await api({action:"referral_push_config"});if(!config.publicKey)throw new Error("Push notifications are not configured by Mobile Clinic yet.");const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission was not granted. Enable it in browser settings.");const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});await registration.update().catch(()=>{});const readyRegistration=await navigator.serviceWorker.ready;if(!readyRegistration.active)throw new Error("Notification service is still starting. Please wait a moment and try again.");let subscription=await readyRegistration.pushManager.getSubscription();if(!subscription)subscription=await readyRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(config.publicKey)});await api({action:"referral_push_subscribe",token:customerToken,subscription:subscription.toJSON()});setStatus(status,"Notifications enabled. We will alert you when your referral earns a reward.","ok");button.textContent="Notifications enabled ✓";}catch(e){setStatus(status,e.message,"err");button.disabled=false;}}
+const setStatus=(el,msg,type="")=>{el.textContent=msg;el.className="status "+type;};
+function drawCoupon(code,name){
+ const c=$("couponCanvas"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+ x.fillStyle="#101b2b";x.fillRect(0,0,1000,620);
+ x.fillStyle="#c4f477";x.fillRect(0,0,1000,16);
+ x.fillStyle="#ffffff";x.font="800 34px Arial";x.fillText("MOBILE CLINIC",58,85);
+ x.fillStyle="#c4f477";x.font="800 22px Arial";x.fillText("ONE-TIME REFERRAL COUPON",58,145);
+ x.fillStyle="#ffffff";x.font="700 58px Arial";x.fillText(code,58,270);
+ x.fillStyle="#c4f477";x.fillRect(58,305,884,2);
+ x.fillStyle="#ffffff";x.font="600 25px Arial";x.fillText("Referred by: "+name.slice(0,38),58,365);
+ x.fillStyle="#d1d9e1";x.font="500 21px Arial";x.fillText("Present this coupon at Mobile Clinic before purchase.",58,425);
+ x.fillText("Valid for ONE new customer · ONE use only",58,468);
+ x.fillStyle="#c4f477";x.font="700 19px Arial";x.fillText("Reward is paid to the referrer after verified purchase.",58,540);
+ x.fillStyle="#91a0af";x.font="500 15px Arial";x.fillText("Coupon has no cash value and is not a discount coupon.",58,580);
+ const holder=document.createElement("div");holder.style.cssText="position:fixed;left:-9999px;top:-9999px";document.body.appendChild(holder);
+ if(window.QRCode){new QRCode(holder,{text:code,width:190,height:190,correctLevel:QRCode.CorrectLevel.H});setTimeout(()=>{const img=holder.querySelector("img")||holder.querySelector("canvas");if(img){x.fillStyle="#fff";x.fillRect(750,160,205,205);x.drawImage(img,758,168,189,189);}holder.remove();},300);}
+}
+async function createCoupon(){
+ const status=$("customerStatus");status.className="status";status.textContent="Creating your one-time coupon…";
+ 
+ try{const d=await api({action:"referral_create_coupon",token:customerToken});currentCoupon=d.coupon;drawCoupon(currentCoupon.code,currentCoupon.referrerName||$("customerName").value);$("couponArea").classList.add("show");setStatus(status,"Your coupon is ready. Share it with a new friend and earn when they make a qualifying purchase.","ok");}
+ catch(e){setStatus(status,e.message,"err");}
+ 
+}
+$("registerForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("registerBtn"),status=$("customerStatus");btn.disabled=true;setStatus(status,"Creating your account and emailing your customer PIN…");
+ try{const d=await api({action:"referral_register",name:$("customerName").value.trim(),phone:$("customerPhone").value.trim(),email:$("customerEmail").value.trim()});customerId=d.customerId;customerToken=d.token;localStorage.setItem("mcReferralToken",customerToken);$("customerName").value=d.name||$("customerName").value;$("registerForm").style.display="none";setStatus(status,"Account created. Your 6-digit PIN has been sent to "+d.credentialEmail+".","ok");await createCoupon();await loadCustomerDashboard();}
+ catch(err){setStatus(status,err.message,"err");}finally{btn.disabled=false;}
+});
+async function loadCustomerDashboard(){
+ if(!customerToken)return;try{const d=await api({action:"referral_customer_dashboard",token:customerToken});$("customerDashboard").style.display="block";$("welcomeCustomer").textContent="Welcome, "+d.customer.name;$("customerAccountInfo").textContent=d.customer.phone+" · "+d.customer.email;$("walletReferrals").textContent=d.stats.referrals;$("walletEarned").textContent="Rs. "+Number(d.stats.earned).toLocaleString("en-IN");$("walletPending").textContent="Rs. "+Number(d.stats.pending).toLocaleString("en-IN");$("walletPaid").textContent="Rs. "+Number(d.stats.paid).toLocaleString("en-IN");
+ const safe=v=>String(v??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+ $("walletRewardsBody").innerHTML=d.rewards.length?d.rewards.map(r=>"<tr><td>"+safe(r.Coupon_Code)+"</td><td>Rs. "+Number(r.Purchase_Amount).toLocaleString("en-IN")+"</td><td>Rs. "+Number(r.Reward_Amount).toLocaleString("en-IN")+"</td><td>"+safe(r.Status)+"</td><td>"+safe(r.Created_At)+"</td></tr>").join(""):"<tr><td colspan=5>No rewards yet.</td></tr>";
+ $("walletCouponsBody").innerHTML=d.coupons.length?d.coupons.map(c=>"<tr><td>"+safe(c.Coupon_Code)+"</td><td>"+safe(c.Status)+"</td><td>"+safe(c.Created_At)+"</td><td>"+safe(c.Redeemed_At||"—")+"</td></tr>").join(""):"<tr><td colspan=4>No coupons yet.</td></tr>";
+ }catch(e){if(/session expired/i.test(e.message)){localStorage.removeItem("mcReferralToken");customerToken="";}}
+}
+$("customerLoginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("customerLoginBtn");b.disabled=true;setStatus($("customerStatus"),"Signing in…");try{const d=await api({action:"referral_customer_login",phone:$("loginPhone").value.trim(),pin:$("loginPin").value.trim()});customerToken=d.token;localStorage.setItem("mcReferralToken",customerToken);$("registerForm").style.display="none";setStatus($("customerStatus"),"Welcome back, "+d.name+".","ok");await loadCustomerDashboard();}catch(err){setStatus($("customerStatus"),err.message,"err");}finally{b.disabled=false;}});
+$("customerLogout").addEventListener("click",()=>{localStorage.removeItem("mcReferralToken");customerToken="";customerId="";$("customerDashboard").style.display="none";$("registerForm").style.display="block";setStatus($("customerStatus"),"You have signed out.");});
+$("walletCreateCoupon").addEventListener("click",createCoupon);
+$("enablePush").addEventListener("click",enablePush);
+if(customerToken){$("registerForm").style.display="none";loadCustomerDashboard();}
+function couponBlob(){return new Promise(resolve=>$("couponCanvas").toBlob(resolve,"image/png"));}
+$("downloadCoupon").addEventListener("click",async()=>{const blob=await couponBlob();if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentCoupon?.code||"mobile-clinic-coupon")+".png";a.click();URL.revokeObjectURL(url);});
+$("shareCoupon").addEventListener("click",async()=>{const blob=await couponBlob();if(!blob)return;const file=new File([blob],(currentCoupon?.code||"mobile-clinic-coupon")+".png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:"Mobile Clinic referral coupon",text:"Bring this one-time referral coupon to Mobile Clinic."});else $("downloadCoupon").click();}catch(e){if(e.name!=="AbortError")$("downloadCoupon").click();}});
+$("redeemForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("redeemBtn");btn.disabled=true;setStatus($("redeemStatus"),"Verifying coupon and purchase…");
+ try{const d=await api({action:"referral_redeem",adminPin:$("adminPin").value,couponCode:$("couponCode").value.trim(),buyerName:$("buyerName").value.trim(),buyerPhone:$("buyerPhone").value.trim(),purchaseAmount:Number($("purchaseAmount").value)});currentRewardId=d.rewardId;$("rewardSummary").textContent="Coupon redeemed. "+d.referrerName+" earns Rs. "+d.rewardAmount+" on a verified purchase of Rs. "+d.purchaseAmount+". Give the referred customer a bag with the common QR. Reward is pending cash payment.";$("paymentArea").style.display="block";setStatus($("redeemStatus"),"Coupon successfully redeemed. Reward recorded as pending cash payment.","ok");$("couponCode").value="";$("buyerName").value="";$("buyerPhone").value="";$("purchaseAmount").value="";}
+ catch(err){setStatus($("redeemStatus"),err.message,"err");}
+ finally{btn.disabled=false;}
+});
+$("markPaid").addEventListener("click",async()=>{const btn=$("markPaid");btn.disabled=true;setStatus($("paymentStatus"),"Recording cash payment…");try{const d=await api({action:"referral_pay_reward",adminPin:$("adminPin").value,rewardId:currentRewardId});setStatus($("paymentStatus"),d.message||"Cash payment recorded.","ok");btn.textContent="Cash payment recorded ✓";}catch(e){setStatus($("paymentStatus"),e.message,"err");btn.disabled=false;}});
+$("year").textContent=new Date().getFullYear();
 </script>
 </body></html>
