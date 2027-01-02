@@ -49,11 +49,30 @@
 .btn.lime{animation:softPulse 3.5s ease-in-out infinite}
 @media(max-width:760px){.hero{padding:55px 6% 62px}.hero h1{font-size:clamp(42px,12vw,60px)}.card{padding:23px}.hero-points{gap:7px}.hero-points span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Friendly cartoon phone mascot and playful motion */
+.hero{min-height:300px}
+.hero-inner{padding-right:230px}
+.hero-mascot{position:absolute;right:5%;top:50%;width:180px;height:180px;transform:translateY(-45%);animation:mascotBob 3.2s ease-in-out infinite;z-index:2;pointer-events:none}
+.hero-mascot .phone{position:absolute;inset:18px 43px 12px;background:linear-gradient(145deg,#fafff2,#c4f477);border:7px solid #fff;border-radius:30px;box-shadow:0 18px 38px #0005;transform:rotate(8deg)}
+.hero-mascot .screen{position:absolute;inset:13px 10px;background:#17263a;border-radius:17px;display:grid;place-items:center;overflow:hidden}
+.hero-mascot .face{font-size:53px;line-height:1;filter:drop-shadow(0 4px 0 #0002);animation:mascotBlink 4s infinite}
+.hero-mascot .shine{position:absolute;width:30px;height:110px;background:#fff5;transform:rotate(25deg);left:12px;top:-20px;border-radius:30px}
+.hero-mascot .spark{position:absolute;color:#c4f477;font-size:24px;text-shadow:0 0 14px #c4f477;animation:sparkle 2.4s ease-in-out infinite}
+.hero-mascot .s1{right:5px;top:2px}.hero-mascot .s2{left:5px;bottom:12px;animation-delay:.8s}.hero-mascot .s3{right:9px;bottom:0;font-size:17px;animation-delay:1.3s}
+.hero-mascot .bubble{position:absolute;right:-15px;bottom:15px;background:#fff;color:#101b2b;padding:9px 12px;border-radius:13px;font-size:10px;font-weight:900;box-shadow:0 8px 20px #0003;animation:bubblePop 2.8s ease-in-out infinite}
+.hero-mascot .bubble:after{content:"";position:absolute;left:12px;bottom:-6px;border-width:7px 7px 0 0;border-style:solid;border-color:#fff transparent transparent transparent}
+@keyframes mascotBob{0%,100%{transform:translateY(-45%) rotate(-2deg)}50%{transform:translateY(-53%) rotate(3deg)}}
+@keyframes mascotBlink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
+@keyframes sparkle{0%,100%{transform:scale(.6) rotate(0);opacity:.45}50%{transform:scale(1.2) rotate(22deg);opacity:1}}
+@keyframes bubblePop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.05)}}
+@media(max-width:760px){.hero-inner{padding-right:0}.hero-mascot{position:relative;right:auto;top:auto;transform:none;margin:20px auto 0;width:145px;height:145px}.hero{min-height:0}}
+@media(prefers-reduced-motion:reduce){.hero-mascot,.hero-mascot *{animation:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><a class="brand" href="index.html"><img src="assets/mobile-clinic-logo.svg" alt="Mobile Clinic logo">mobile<span>clinic</span></a><a class="back" href="index.html">← Back to website</a></header>
-<section class="hero"><div class="hero-inner"><div class="hero-kicker">MOBILE CLINIC · FRIENDS REWARD FRIENDS</div><h1>Good friends share.<br><em>Great friends earn.</em></h1><p>Know someone who needs a phone or accessories? Share your personal referral coupon. When a new customer makes a qualifying purchase, you earn a cash reward — and yes, returning customers can refer new friends too.</p><div class="hero-points"><span>✦ Real cash rewards</span><span>✦ One coupon per new friend</span><span>✦ Returning customers welcome</span></div></div></section>
+<section class="hero"><div class="hero-inner"><div class="hero-kicker">MOBILE CLINIC · FRIENDS REWARD FRIENDS</div><h1>Good friends share.<br><em>Great friends earn.</em></h1><p>Know someone who needs a phone or accessories? Share your personal referral coupon. When a new customer makes a qualifying purchase, you earn a cash reward — and yes, returning customers can refer new friends too.</p><div class="hero-points"><span>✦ Real cash rewards</span><span>✦ One coupon per new friend</span><span>✦ Returning customers welcome</span></div><div class="hero-mascot" aria-hidden="true"><div class="phone"><div class="screen"><div class="face">😊</div><div class="shine"></div></div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><span class="bubble">Share & earn!</span></div></div></section>
 <main class="wrap">
 <div class="grid">
 <section class="card">
@@ -119,7 +138,7 @@ const api=async payload=>{const r=await fetch("/api/referral",{method:"POST",hea
 let customerId=localStorage.getItem("mcReferralCustomerId")||"";
 let currentCoupon=null;let currentRewardId="";
 const b64ToBytes=value=>{const pad="=".repeat((4-value.length%4)%4);const base=(value+pad).replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(base),c=>c.charCodeAt(0));};
-async function enablePush(){const status=$("pushStatus"),button=$("enablePush");button.disabled=true;try{if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("This browser does not support web push notifications.");if(!customerId)throw new Error("Register first to enable notifications.");const config=await api({action:"referral_push_config"});if(!config.publicKey)throw new Error("Push notifications are not configured by Mobile Clinic yet.");const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission was not granted. Enable it in browser settings.");const registration=await navigator.serviceWorker.register("/sw.js");let subscription=await registration.pushManager.getSubscription();if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(config.publicKey)});await api({action:"referral_push_subscribe",customerId,subscription:subscription.toJSON()});setStatus(status,"Notifications enabled. We will alert you when your referral earns a reward.","ok");button.textContent="Notifications enabled ✓";}catch(e){setStatus(status,e.message,"err");button.disabled=false;}}
+async function enablePush(){const status=$("pushStatus"),button=$("enablePush");button.disabled=true;try{if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("This browser does not support web push notifications.");if(!customerId)throw new Error("Register first to enable notifications.");const config=await api({action:"referral_push_config"});if(!config.publicKey)throw new Error("Push notifications are not configured by Mobile Clinic yet.");const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission was not granted. Enable it in browser settings.");const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});await registration.update().catch(()=>{});const readyRegistration=await navigator.serviceWorker.ready;if(!readyRegistration.active)throw new Error("Notification service is still starting. Please wait a moment and try again.");let subscription=await readyRegistration.pushManager.getSubscription();if(!subscription)subscription=await readyRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(config.publicKey)});await api({action:"referral_push_subscribe",customerId,subscription:subscription.toJSON()});setStatus(status,"Notifications enabled. We will alert you when your referral earns a reward.","ok");button.textContent="Notifications enabled ✓";}catch(e){setStatus(status,e.message,"err");button.disabled=false;}}
 const setStatus=(el,msg,type="")=>{el.textContent=msg;el.className="status "+type;};
 function drawCoupon(code,name){
  const c=$("couponCanvas"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
