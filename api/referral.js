@@ -52,25 +52,46 @@ module.exports=async function handler(req,res){
       return json(res,200,{ok:true,publicKey:process.env.VAPID_PUBLIC_KEY||""});
     }
     if(action==="referral_push_subscribe"){
-      const customerId=clean(p.customerId),subscription=p.subscription;
-      if(!customerId||!subscription||!subscription.endpoint||!subscription.keys?.p256dh||!subscription.keys?.auth)return json(res,400,{ok:false,error:"A valid push subscription is required."});
-      const customer=await d.execute({sql:"SELECT id FROM customers WHERE id=?",args:[customerId]});
-      if(!customer.rows.length)return json(res,404,{ok:false,error:"Customer account not found. Register again."});
+      const customer=await customerFromSession(d,p.token),subscription=p.subscription;
+      if(!customer||!subscription||!subscription.endpoint||!subscription.keys?.p256dh||!subscription.keys?.auth)return json(res,401,{ok:false,error:"Sign in and provide a valid push subscription."});
+      const customerId=customer.id;
       await d.execute({sql:"INSERT INTO push_subscriptions(id,customer_id,endpoint,subscription_json) VALUES(?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET customer_id=excluded.customer_id,subscription_json=excluded.subscription_json,updated_at=CURRENT_TIMESTAMP",args:[id("MCP",10),customerId,subscription.endpoint,JSON.stringify(subscription)]});
       return json(res,200,{ok:true,message:"Push notifications enabled."});
     }
     if(action==="referral_register"){
-      const name=clean(p.name),mobile=phone(p.phone);
-      if(!name||mobile.length<9||mobile.length>13)return json(res,400,{ok:false,error:"Enter your name and a valid phone number."});
-      const existing=await d.execute({sql:"SELECT id,name FROM customers WHERE phone=?",args:[mobile]});
-      if(existing.rows.length)return json(res,200,{ok:true,customerId:existing.rows[0].id,name:existing.rows[0].name,existing:true});
-      const customerId=id("MCC");
-      try{await d.execute({sql:"INSERT INTO customers(id,name,phone,source) VALUES(?,?,?,'Common Bag QR')",args:[customerId,name,mobile]});}
-      catch(e){if(String(e.message).includes("UNIQUE")){const again=await d.execute({sql:"SELECT id,name FROM customers WHERE phone=?",args:[mobile]});if(again.rows.length)return json(res,200,{ok:true,customerId:again.rows[0].id,name:again.rows[0].name,existing:true});}throw e;}
-      return json(res,200,{ok:true,customerId,name,existing:false});
+      const name=clean(p.name),mobile=phone(p.phone),email=String(p.email||"").trim().toLowerCase();
+      if(!name||mobile.length<9||mobile.length>13||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return json(res,400,{ok:false,error:"Enter your name, valid mobile number and email address."});
+      const existing=await d.execute({sql:"SELECT id,name,pin_hash FROM customers WHERE phone=?",args:[mobile]});
+      if(existing.rows.length)return json(res,409,{ok:false,error:existing.rows[0].pin_hash?"This mobile number already has an account. Sign in with your customer PIN.":"This mobile number is already registered. Please contact Mobile Clinic staff to activate customer login."});
+      const emailUsed=await d.execute({sql:"SELECT id FROM customers WHERE email=?",args:[email]});if(emailUsed.rows.length)return json(res,409,{ok:false,error:"This email is already linked to another customer."});
+      const customerId=id("MCC"),pin=String(crypto.randomInt(100000,1000000)),salt=crypto.randomBytes(16).toString("hex"),pinHash=salt+":"+hashPin(pin,salt);
+      await d.execute({sql:"INSERT INTO customers(id,name,phone,email,pin_hash,source) VALUES(?,?,?,?,?,?)",args:[customerId,name,mobile,email,pinHash,"Common Bag QR"]});
+      try{await sendCustomerPin(email,name,mobile,pin);}catch(mailError){await d.execute({sql:"DELETE FROM customers WHERE id=?",args:[customerId]});throw new Error("Could not send your customer PIN email. Check the address or try again later.");}
+      const token=crypto.randomBytes(32).toString("hex"),tokenHash=crypto.createHash("sha256").update(token).digest("hex"),expires=new Date(Date.now()+30*86400000).toISOString();
+      await d.execute({sql:"INSERT INTO customer_sessions(token_hash,customer_id,expires_at) VALUES(?,?,?)",args:[tokenHash,customerId,expires]});
+      return json(res,200,{ok:true,customerId,name,token,credentialEmail:email,message:"Your customer PIN has been sent to your email."});
+    }
+    if(action==="referral_customer_login"){
+      const mobile=phone(p.phone),pin=String(p.pin||"");if(mobile.length<9||mobile.length>13||!/^\\d{6}$/.test(pin))return json(res,400,{ok:false,error:"Enter your registered mobile number and 6-digit PIN."});
+      const found=await d.execute({sql:"SELECT id,name,email,pin_hash FROM customers WHERE phone=?",args:[mobile]});
+      if(!found.rows.length||!verifyPin(pin,found.rows[0].pin_hash))return json(res,401,{ok:false,error:"Mobile number or customer PIN is incorrect."});
+      const token=crypto.randomBytes(32).toString("hex"),tokenHash=crypto.createHash("sha256").update(token).digest("hex"),expires=new Date(Date.now()+30*86400000).toISOString();
+      await d.execute({sql:"INSERT INTO customer_sessions(token_hash,customer_id,expires_at) VALUES(?,?,?)",args:[tokenHash,found.rows[0].id,expires]});
+      return json(res,200,{ok:true,customerId:found.rows[0].id,name:found.rows[0].name,email:found.rows[0].email,token});
+    }
+    if(action==="referral_customer_dashboard"){
+      const customer=await customerFromSession(d,p.token);if(!customer)return json(res,401,{ok:false,error:"Your session expired. Please sign in again."});
+      const [coupons,rewards]=await Promise.all([
+        d.execute({sql:"SELECT code AS Coupon_Code,status AS Status,purchase_amount AS Purchase_Amount,reward_amount AS Reward_Amount,created_at AS Created_At,redeemed_at AS Redeemed_At FROM coupons WHERE referrer_id=? ORDER BY created_at DESC LIMIT 100",args:[customer.id]}),
+        d.execute({sql:"SELECT id AS Reward_ID,coupon_code AS Coupon_Code,purchase_amount AS Purchase_Amount,amount AS Reward_Amount,status AS Status,paid_at AS Paid_At,created_at AS Created_At FROM rewards WHERE referrer_id=? ORDER BY created_at DESC LIMIT 100",args:[customer.id]})
+      ]);
+      const earned=rewards.rows.reduce((n,r)=>n+Number(r.Reward_Amount||0),0),paid=rewards.rows.filter(r=>r.Status==="Paid").reduce((n,r)=>n+Number(r.Reward_Amount||0),0);
+      return json(res,200,{ok:true,customer:{name:customer.name,phone:customer.phone,email:customer.email},coupons:coupons.rows,rewards:rewards.rows,stats:{referrals:rewards.rows.length,earned,pending:earned-paid,paid}});
     }
     if(action==="referral_create_coupon"){
-      const customerId=clean(p.customerId);
+      const sessionCustomer=await customerFromSession(d,p.token);
+      if(!sessionCustomer)return json(res,401,{ok:false,error:"Please sign in to create a referral coupon."});
+      const customerId=sessionCustomer.id;
       const tx=await d.transaction("write");
       try{
         const customer=await tx.execute({sql:"SELECT id,name FROM customers WHERE id=?",args:[customerId]});
