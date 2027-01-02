@@ -158,10 +158,21 @@ module.exports=async function handler(req,res){
       if(result.rowsAffected!==1)return json(res,409,{ok:false,error:"Reward not found or already marked as paid."});
       return json(res,200,{ok:true,message:"Cash reward marked as paid."});
     }
+    if(action==="referral_admin_issue_customer_pin"){
+      if(!adminOk(p.adminPin))return json(res,401,{ok:false,error:"Staff PIN is incorrect or not configured."});
+      const customerId=clean(p.customerId),email=String(p.email||"").trim().toLowerCase();
+      if(!customerId||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return json(res,400,{ok:false,error:"Enter a valid customer email address."});
+      const found=await d.execute({sql:"SELECT id,name,phone,email,pin_hash FROM customers WHERE id=?",args:[customerId]});if(!found.rows.length)return json(res,404,{ok:false,error:"Customer not found."});
+      const duplicate=await d.execute({sql:"SELECT id FROM customers WHERE email=? AND id<>?",args:[email,customerId]});if(duplicate.rows.length)return json(res,409,{ok:false,error:"This email is already assigned to another customer."});
+      const c=found.rows[0],pin=String(crypto.randomInt(100000,1000000)),salt=crypto.randomBytes(16).toString("hex"),pinHash=salt+":"+hashPin(pin,salt);
+      await d.execute({sql:"UPDATE customers SET email=?,pin_hash=? WHERE id=?",args:[email,pinHash,customerId]});
+      try{await sendCustomerPin(email,c.name,c.phone,pin);}catch(mailError){await d.execute({sql:"UPDATE customers SET email=?,pin_hash=? WHERE id=?",args:[c.email,c.pin_hash,customerId]});throw new Error("Email could not be delivered. Customer login was not changed.");}
+      return json(res,200,{ok:true,message:"A new customer PIN has been emailed to "+email+"."});
+    }
     if(action==="referral_admin_dashboard"){
       if(!adminOk(p.adminPin))return json(res,401,{ok:false,error:"Staff PIN is incorrect or not configured."});
       const [customers,coupons,rewards]=await Promise.all([
-        d.execute("SELECT id AS Customer_ID,name AS Name,phone AS Phone,source AS Source,referred_by_coupon AS Referred_By_Coupon,created_at AS Timestamp FROM customers ORDER BY created_at DESC LIMIT 500"),
+        d.execute("SELECT id AS Customer_ID,name AS Name,phone AS Phone,email AS Email,CASE WHEN pin_hash IS NULL THEN 0 ELSE 1 END AS Login_Enabled,source AS Source,referred_by_coupon AS Referred_By_Coupon,created_at AS Timestamp FROM customers ORDER BY created_at DESC LIMIT 500"),
         d.execute("SELECT c.code AS Coupon_Code,u.name AS Referrer_Name,u.phone AS Referrer_Phone,c.status AS Status,b.name AS Redeemed_By,c.purchase_amount AS Purchase_Amount FROM coupons c JOIN customers u ON u.id=c.referrer_id LEFT JOIN customers b ON b.id=c.redeemed_customer_id ORDER BY c.created_at DESC LIMIT 500"),
         d.execute("SELECT r.id AS Reward_ID,u.name AS Referrer_Name,u.phone AS Referrer_Phone,b.name AS Referred_Name,b.phone AS Referred_Phone,r.purchase_amount AS Purchase_Amount,r.amount AS Reward_Amount,r.status AS Status FROM rewards r JOIN customers u ON u.id=r.referrer_id JOIN customers b ON b.id=r.referred_customer_id ORDER BY r.created_at DESC LIMIT 500")
       ]);
