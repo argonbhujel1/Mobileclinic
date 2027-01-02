@@ -68,6 +68,26 @@
 @keyframes bubblePop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.05)}}
 @media(max-width:760px){.hero-inner{padding-right:0}.hero-mascot{position:relative;right:auto;top:auto;transform:none;margin:20px auto 0;width:145px;height:145px}.hero{min-height:0}}
 @media(prefers-reduced-motion:reduce){.hero-mascot,.hero-mascot *{animation:none!important}}
+
+/* Fresh colourful motion pass */
+:root{--lime:#b9f36b;--ink:#101a31;--paper:#f5f7fb;--green:#16845b;--line:#e2e8f0}
+body{background:radial-gradient(ellipse at 4% 30%,#dff7e9 0,transparent 28%),radial-gradient(ellipse at 96% 58%,#e9e5ff 0,transparent 26%),#f6f8fc}
+.hero{background:radial-gradient(circle at 78% 24%,#8b5cf633,transparent 27%),radial-gradient(circle at 8% 88%,#14b88733,transparent 32%),linear-gradient(125deg,#101a31 0%,#172c48 55%,#183b4b 100%);background-size:180% 180%;animation:gradientDrift 16s ease-in-out infinite}
+.hero h1 em{background:linear-gradient(90deg,#c8fb78,#67e8c2,#b9a5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-kicker{border-color:#9debb65c;background:#9debb61a;color:#d7ff9c}.hero-kicker:before{background:#8ef0b3;box-shadow:0 0 18px #8ef0b3}
+.hero-points span{border-color:#ffffff2b;background:linear-gradient(120deg,#ffffff12,#ffffff05);backdrop-filter:blur(8px)}
+.card{border-color:#e3e9f2;background:linear-gradient(145deg,#fff,#fbfdff);box-shadow:0 18px 55px #182b4810}.card:hover{border-color:#b9e9ce;box-shadow:0 24px 60px #182b481a}
+.btn.lime{background:linear-gradient(105deg,#c9fa79,#8ee7b6);color:#10243a;box-shadow:0 8px 22px #9fe9a944}.btn:not(.lime){background:linear-gradient(110deg,#172b47,#27466a)}
+.field input{background:#f8fbff;border-color:#d9e3ee}.field input:focus{border-color:#65c99b;box-shadow:0 0 0 4px #65c99b2b}
+.slab{background:linear-gradient(145deg,#f0fbf4,#f2f5ff);border-color:#dceee5}.slab b{background:linear-gradient(90deg,#13845c,#4c75c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.note{background:linear-gradient(110deg,#effaf1,#f2f4ff);border-left-color:#31b47a}.coupon-preview{box-shadow:0 16px 38px #172b4724}
+.hero-mascot .phone{background:linear-gradient(145deg,#fff,#b9f36b 65%,#6de4bc)}.hero-mascot .spark{color:#a8f56d;text-shadow:0 0 18px #a8f56d}
+@keyframes gradientDrift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes shineSweep{0%{transform:translateX(-130%) rotate(20deg)}100%{transform:translateX(230%) rotate(20deg)}}
+.hero-mascot .phone{overflow:hidden}.hero-mascot .phone:after{content:"";position:absolute;inset:-30% auto -30% -40%;width:35%;background:#fff6;transform:rotate(20deg);animation:shineSweep 4.5s ease-in-out infinite}
+.reward-grid .slab:nth-child(2){background:linear-gradient(145deg,#f1f0ff,#f7f5ff)}.reward-grid .slab:nth-child(3){background:linear-gradient(145deg,#fff5eb,#fffaf4)}.reward-grid .slab:nth-child(4){background:linear-gradient(145deg,#eaf8ff,#f5fbff)}
+@media(max-width:760px){.hero{background-size:220% 220%}.hero-mascot .phone:after{display:none}}
+@media(prefers-reduced-motion:reduce){.hero{animation:none}.hero-mascot .phone:after{animation:none}}
 </style>
 </head>
 <body>
