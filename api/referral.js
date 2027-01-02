@@ -176,7 +176,11 @@ module.exports=async function handler(req,res){
         d.execute("SELECT c.code AS Coupon_Code,u.name AS Referrer_Name,u.phone AS Referrer_Phone,c.status AS Status,b.name AS Redeemed_By,c.purchase_amount AS Purchase_Amount FROM coupons c JOIN customers u ON u.id=c.referrer_id LEFT JOIN customers b ON b.id=c.redeemed_customer_id ORDER BY c.created_at DESC LIMIT 500"),
         d.execute("SELECT r.id AS Reward_ID,u.name AS Referrer_Name,u.phone AS Referrer_Phone,b.name AS Referred_Name,b.phone AS Referred_Phone,r.purchase_amount AS Purchase_Amount,r.amount AS Reward_Amount,r.status AS Status FROM rewards r JOIN customers u ON u.id=r.referrer_id JOIN customers b ON b.id=r.referred_customer_id ORDER BY r.created_at DESC LIMIT 500")
       ]);
-      return json(res,200,{ok:true,customers:customers.rows,coupons:coupons.rows,rewards:rewards.rows});
+      const analytics={total_referrals:rewards.rows.length,sales:rewards.rows.reduce((n,r)=>n+Number(r.Purchase_Amount||0),0),rewards:rewards.rows.reduce((n,r)=>n+Number(r.Reward_Amount||0),0),paid:rewards.rows.filter(r=>r.Status==="Paid").reduce((n,r)=>n+Number(r.Reward_Amount||0),0)};
+            analytics.pending=analytics.rewards-analytics.paid;
+            const leaders={};for(const r of rewards.rows){const k=r.Referrer_Phone;if(!leaders[k])leaders[k]={Name:r.Referrer_Name,Referrals:0,Earned:0};leaders[k].Referrals++;leaders[k].Earned+=Number(r.Reward_Amount||0);}
+            const leaderboard=Object.values(leaders).sort((a,b)=>b.Earned-a.Earned).slice(0,10);
+            return json(res,200,{ok:true,customers:customers.rows,coupons:coupons.rows,rewards:rewards.rows,analytics,leaderboard});
     }
     return json(res,400,{ok:false,error:"Unsupported action."});
   }catch(e){console.error("Referral API error:",e);return json(res,500,{ok:false,error:e.message||"Referral service failed."});}
