@@ -31,7 +31,7 @@
 <section id="rewards" class="card panel active"><div class="toolbar"><h2>Reward records</h2><span class="muted">Mark cash as paid after handing it to referrer.</span></div><div class="table-wrap"><table><thead><tr><th>Referrer</th><th>Referred customer</th><th>Purchase</th><th>Reward</th><th>Status</th><th>Action</th></tr></thead><tbody id="rewardsBody"></tbody></table></div></section>
 <section id="coupons" class="card panel"><div class="toolbar"><h2>Referral coupons</h2></div><div class="table-wrap"><table><thead><tr><th>Coupon</th><th>Referrer</th><th>Phone</th><th>Status</th><th>Redeemed by</th><th>Purchase</th></tr></thead><tbody id="couponsBody"></tbody></table></div></section>
 <section id="customers" class="card panel"><div class="toolbar"><h2>Registered customers</h2></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Login</th><th>Customer ID</th><th>Registered</th><th>Action</th></tr></thead><tbody id="customersBody"></tbody></table></div></section>
-<section class="card"><div class="toolbar"><h2>Top referrers</h2><span class="muted">Ranked by total cash earned</span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Customer</th><th>Successful referrals</th><th>Earned (NPR)</th></tr></thead><tbody id="leaderboardBody"></tbody></table></div></section><p id="dashStatus" class="status" aria-live="polite"></p>
+<section class="card" style="border-color:#f0c8c4"><div class="toolbar"><h2 style="color:#a52a24">Danger zone · Clear all referral records</h2><span class="pill pending">Permanent action</span></div><p class="muted">Permanently deletes every registered customer, coupon, reward/payment record, customer login session and push subscription from the referral database. This cannot be undone.</p><button class="btn" id="clearAllRecords" type="button" style="background:#b42318">Delete all referral records</button><p id="clearAllStatus" class="status" aria-live="polite"></p></section><p id="dashStatus" class="status" aria-live="polite"></p>
 </section></main>
 <div id="successOverlay" class="success-overlay" role="dialog" aria-modal="true" aria-labelledby="successTitle" aria-hidden="true"><div class="success-box"><div class="success-icon"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M11 27l10 10L42 15"/></svg></div><div class="success-kicker">MOBILE CLINIC • REFERRAL REWARD</div><h2 id="successTitle">Coupon redeemed!</h2><p id="successName">Referral verified successfully</p><div class="reward-amount" id="successAmount">Rs. 0</div><div class="success-detail" id="successDetail">Reward added to pending cash payments.</div><button class="btn lime success-close" id="successClose" type="button">Awesome!</button></div></div>
 
@@ -93,6 +93,22 @@ $("customersBody").innerHTML=data.customers.length?data.customers.map(r=>'<tr><t
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();adminPin=$("pin").value;const b=$("loginBtn");b.disabled=true;status($("loginStatus"),"Checking PIN…");try{await api({action:"referral_admin_dashboard",adminPin});$("login").hidden=true;$("dashboard").hidden=false;await load();}catch(err){adminPin="";status($("loginStatus"),err.message,"err");}finally{b.disabled=false;}});
 $("customersBody").addEventListener("click",async e=>{const b=e.target.closest(".issue-pin");if(!b)return;const customer=data.customers.find(c=>c.Customer_ID===b.dataset.id);if(!customer)return;const email=prompt("Enter customer email address to send their 6-digit PIN:",customer.Email||"");if(!email)return;if(!confirm("Send a new customer PIN to "+email+"?"))return;b.disabled=true;try{const d=await api({action:"referral_admin_issue_customer_pin",adminPin,customerId:b.dataset.id,email});status($("dashStatus"),d.message,"ok");await load();}catch(err){status($("dashStatus"),err.message,"err");b.disabled=false;}});
+$("clearAllRecords").addEventListener("click",async()=>{
+ const typedPin=prompt("For security, re-enter the staff PIN. This will permanently delete ALL referral records:");
+ if(typedPin===null)return;
+ if(!typedPin){status($("clearAllStatus"),"Staff PIN is required.","err");return;}
+ const phrase=prompt('Final confirmation: type DELETE ALL REFERRAL RECORDS exactly to continue.');
+ if(phrase===null)return;
+ if(phrase!=="DELETE ALL REFERRAL RECORDS"){status($("clearAllStatus"),"Confirmation phrase did not match. Nothing was deleted.","err");return;}
+ if(!confirm("FINAL WARNING: all customers, coupons, rewards and referral history will be permanently erased. Continue?"))return;
+ const button=$("clearAllRecords");button.disabled=true;status($("clearAllStatus"),"Deleting all referral records…");
+ try{
+  const result=await api({action:"referral_admin_clear_all_records",adminPin:typedPin,confirmPhrase:phrase});
+  status($("clearAllStatus"),result.message+" Deleted: "+result.deleted.customers+" customers, "+result.deleted.coupons+" coupons, "+result.deleted.rewards+" rewards.","ok");
+  await load();
+ }catch(error){status($("clearAllStatus"),error.message,"err");}
+ finally{button.disabled=false;}
+});
 $("refresh").addEventListener("click",load);
 
 let qrScanner=null,scannerRunning=false;
